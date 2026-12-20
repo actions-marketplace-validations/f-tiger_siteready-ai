@@ -2,20 +2,35 @@
 
 MIT-licensed, 100% stateless TypeScript/Zod SDK and CLI for **Regulation (EU) 2023/1542** (EU Battery Digital Product Passport, mandatory **2027-02-18** for all LMT E-bike batteries and >2 kWh industrial storage).
 
-## Quickstart (Zero Install)
+## Quick Start (Zero npm Required)
+
+### Option A: GitHub Marketplace Action (CI/CD, `<2s`)
+
+```yaml
+- uses: f-tiger/siteready-ai@v1
+  with:
+    url: https://your-store.example
+    dpp_gtin: "4006381333931"
+    dpp_serial: "BAT2027DE01"
+```
+
+### Option B: Run CLI Directly from GitHub Source
 
 ```bash
+git clone --depth 1 https://github.com/f-tiger/siteready-ai.git
+cd siteready-ai && pnpm install && pnpm build
+
 # 1. Validate GTIN-14 Modulo-10, GS1 Character Set 82 serial/batch & EU 2023/1542 mode
-npx @siteready/eu-battery-dpp check-gtin 4006381333931 --serial BAT2027DE01 --category LMT_EBIKE
+node packages/eu-battery-dpp/dist/cli.js check-gtin 4006381333931 --serial BAT2027DE01 --category LMT_EBIKE
 
 # 2. Scan a live /01/<gtin14>/21/<serial> Battery Passport URL for illegal cookies / GA4 / Shopify pixels (TDDDG § 25)
-npx @siteready/eu-battery-dpp scan-cookies https://siteready.agiscorecard.com/01/04260000000011/21/RV2027001
+node packages/eu-battery-dpp/dist/cli.js scan-cookies https://siteready.agiscorecard.com/01/04260000000011/21/RV2027001
 
 # 3. Validate an Annex VI / Annex XIII Battery Passport JSON file against strict Zod schema
-npx @siteready/eu-battery-dpp validate ./passport.json
+node packages/eu-battery-dpp/dist/cli.js validate ./passport.json
 
 # 4. Print a 1-page bilingual (ZH/EN) Pre-CNY carton QR risk & $79 lock approval sheet
-npx @siteready/eu-battery-dpp approval-sheet --brand "VoltBike GmbH" --gtin 4006381333931 --category LMT_EBIKE --kwh 0.72
+node packages/eu-battery-dpp/dist/cli.js approval-sheet --brand "VoltBike GmbH" --gtin 4006381333931 --category LMT_EBIKE --kwh 0.72
 ```
 
 ## Key Features
@@ -32,6 +47,6 @@ This open-source package checks and validates your data locally. When you are re
 - Isolated **Western Europe (`weur`)** zero-cookie `/01/*` hosting + **EU VIES VAT** repairer RBAC gate
 - Customer **BYOC CNAME** routing + standalone **Cloudflare Worker `.zip` Escape Hatch** export
 
--> [https://siteready.agiscorecard.com/eu-battery](https://siteready.agiscorecard.com/eu-battery?utm_source=npm_readme&utm_medium=oss)
+-> [https://siteready.agiscorecard.com/eu-battery](https://siteready.agiscorecard.com/eu-battery?utm_source=github_oss&utm_medium=oss&utm_campaign=eu_battery_dpp_readme)
 
 > **Disclaimer**: SiteReady AI operates strictly as a technical compliance compiler and edge mirror, NOT as the statutory 10-year EU Economic Operator or legal custodian under Regulation (EU) 2023/1542. This package does not constitute legal advice.

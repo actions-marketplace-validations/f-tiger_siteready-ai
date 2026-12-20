@@ -7,17 +7,24 @@
 - **German § 14 BFSG / English accessibility statement generator**
 - **Hardened SSRF outbound URL guard** (`localhost`, RFC1918, link-local/metadata IP blocking, 6s timeout, 1.5 MiB cap)
 
-## Usage
+## Usage (Zero npm Required)
+
+### In CI/CD (GitHub Marketplace Action, `<2s`)
+
+```yaml
+- uses: f-tiger/siteready-ai@v1
+  with:
+    url: https://your-site.example
+    require_llms_txt: "true"
+    fail_on_wcag_errors: "true"
+```
+
+### Local CLI from GitHub Source
 
 ```bash
-npx @siteready/core-audit check https://your-site.example
+git clone --depth 1 https://github.com/f-tiger/siteready-ai.git
+cd siteready-ai && pnpm install && pnpm build
+node packages/core-audit/dist/cli.js check https://your-site.example
 ```
 
-```ts
-import { runSiteAudit } from "@siteready/core-audit";
-
-const report = await runSiteAudit("https://your-site.example");
-console.log(report.wcag.passedChecks, report.llmsTxt.content);
-```
-
-Full interactive Fix-Packs & live README compliance badges: [https://siteready.agiscorecard.com/ai-agent-readiness-checker](https://siteready.agiscorecard.com/ai-agent-readiness-checker?utm_source=npm_readme&utm_medium=oss)
+Full interactive Fix-Packs & live README compliance badges: [https://siteready.agiscorecard.com/ai-agent-readiness-checker](https://siteready.agiscorecard.com/ai-agent-readiness-checker?utm_source=github_oss&utm_medium=oss&utm_campaign=core_audit_readme)
