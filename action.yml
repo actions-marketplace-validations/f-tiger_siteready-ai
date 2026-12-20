@@ -1,9 +1,9 @@
 name: "SiteReady AI — llms.txt v2.1, WCAG 2.2 AA & EU Battery DPP Audit"
-description: "Fast (<2s) zero-install check for Nov 2026 llms.txt v2.1, 6 deterministic WCAG 2.2 AA DOM checks (~35% automated coverage), and EU Battery DPP GS1 Digital Links with PR comments & SARIF."
+description: "Fast (<2s) zero-install EU Battery DPP (2023/1542), German BFSG, WCAG 2.2 AA DOM & llms.txt v2.1 audit."
 author: "SiteReady AI (AGI Scorecard)"
 branding:
   icon: "shield"
-  color: "indigo"
+  color: "blue"
 
 inputs:
   url:

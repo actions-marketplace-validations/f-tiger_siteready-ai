@@ -23,7 +23,7 @@ claude mcp add --transport http siteready https://siteready.agiscorecard.com/api
 
 ## Desktop Extension (`.mcpb`)
 
-Download `siteready-mcp-1.1.3.mcpb` from [GitHub Releases](https://github.com/f-tiger/siteready-ai/releases) and double-click to install in Claude Desktop or compatible MCPB hosts.
+Download `siteready-mcp-1.1.4.mcpb` from [GitHub Releases](https://github.com/f-tiger/siteready-ai/releases) and double-click to install in Claude Desktop or compatible MCPB hosts.
 
 ## Included Stateless Tools
 
