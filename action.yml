@@ -1,0 +1,83 @@
+name: "SiteReady AI — llms.txt v2.1, WCAG 2.2 AA & EU Battery DPP Audit"
+description: "Fast (<2s) zero-install check for Nov 2026 llms.txt v2.1, 6 deterministic WCAG 2.2 AA DOM checks (~35% automated coverage), and EU Battery DPP GS1 Digital Links with PR comments & SARIF."
+author: "SiteReady AI (AGI Scorecard)"
+branding:
+  icon: "shield"
+  color: "indigo"
+
+inputs:
+  url:
+    description: "Public target URL to audit (or canonical origin URL when html_file is set)"
+    required: true
+  html_file:
+    description: "Optional path to a local built HTML file for offline/pre-deploy CI fixture checks"
+    required: false
+    default: ""
+  dpp_gtin:
+    description: "Optional 8/12/13/14-digit GTIN to validate Modulo-10 check digit and normalize to GTIN-14 for EU Battery DPP"
+    required: false
+    default: ""
+  dpp_serial:
+    description: "Optional GS1 AI (21) serial identifier validated against Character Set 82"
+    required: false
+    default: ""
+  dpp_batch:
+    description: "Optional GS1 AI (10) batch/lot identifier validated against Character Set 82"
+    required: false
+    default: ""
+  require_llms_txt:
+    description: "Fail the workflow step if /llms.txt is missing or fails Nov 2026 llmstxt.org v2.1 checks"
+    required: false
+    default: "false"
+  fail_on_wcag_errors:
+    description: "Fail the workflow step when deterministic WCAG 2.2 AA DOM errors exceed 0"
+    required: false
+    default: "false"
+  max_wcag_errors:
+    description: "Optional maximum allowed deterministic WCAG 2.2 AA DOM error count"
+    required: false
+    default: ""
+  post_pr_comment:
+    description: "Upsert a sticky pull request comment with audit findings, Fix-Pack deep links, and README SVG badge"
+    required: false
+    default: "false"
+  sarif_file:
+    description: "Optional path to write a SARIF 2.1.0 report for GitHub Code Scanning"
+    required: false
+    default: ""
+  github_token:
+    description: "GitHub token used only when post_pr_comment=true"
+    required: false
+    default: ""
+
+outputs:
+  audited_url:
+    description: "Normalized target URL audited by SiteReady AI"
+  wcag_passed_checks:
+    description: "Number of passing deterministic WCAG 2.2 AA DOM checks (out of 6)"
+  wcag_total_checks:
+    description: "Total deterministic WCAG 2.2 AA DOM checks executed"
+  wcag_errors:
+    description: "Deterministic WCAG 2.2 AA DOM error count"
+  wcag_warnings:
+    description: "Deterministic WCAG 2.2 AA DOM warning count"
+  llms_txt_live_status:
+    description: "Live /llms.txt Nov 2026 v2.1 status (valid_v2_1, invalid_v2_1, missing, skipped_fixture)"
+  llms_txt_generated_links:
+    description: "Number of sanitized same-origin relative links generated in llms.txt v2.1 preview"
+  dpp_digital_link:
+    description: "Canonical GS1 Digital Link path (/01/<gtin14>/...) when dpp_gtin is supplied"
+  report_url:
+    description: "Interactive SiteReady AI-Agent Readiness report URL"
+  bfsg_report_url:
+    description: "Interactive German BFSG / WCAG Fix-Pack URL"
+  badge_markdown:
+    description: "Embeddable live README SVG compliance badge Markdown"
+  sarif_path:
+    description: "Resolved path to generated SARIF 2.1.0 report when sarif_file is provided"
+  passed:
+    description: "Whether all configured CI quality gates passed (true or false)"
+
+runs:
+  using: "node20"
+  main: "dist/action/index.mjs"

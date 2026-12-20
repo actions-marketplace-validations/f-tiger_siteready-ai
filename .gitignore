@@ -1,0 +1,9 @@
+node_modules/
+packages/*/dist/
+dist/mcpb/
+*.tgz
+*.log
+.DS_Store
+# Intentionally keep dist/action/index.mjs committed for <2s zero-install GitHub Marketplace Action execution
+!dist/action/
+!dist/action/index.mjs

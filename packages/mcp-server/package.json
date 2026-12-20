@@ -1,0 +1,49 @@
+{
+  "name": "@siteready/mcp-server",
+  "version": "1.1.3",
+  "mcpName": "io.github.f-tiger/siteready-ai",
+  "description": "100% stateless MIT stdio Model Context Protocol (MCP) server for Nov 2026 llms.txt v2.1 generation, SSRF-guarded WCAG 2.2 AA DOM checks, and verified EU Battery DPP SKU discovery.",
+  "license": "MIT",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "siteready-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "llms-txt",
+    "wcag",
+    "bfsg",
+    "eu-battery-passport"
+  ],
+  "homepage": "https://siteready.agiscorecard.com/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/f-tiger/siteready-ai.git",
+    "directory": "packages/mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/f-tiger/siteready-ai/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "@siteready/core-audit": "workspace:^",
+    "zod": "^3.24.2"
+  }
+}

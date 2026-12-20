@@ -1,0 +1,59 @@
+{
+  "name": "@siteready/eu-battery-dpp",
+  "version": "1.0.0",
+  "description": "MIT TypeScript/Zod SDK & CLI for EU Battery Passport (Regulation (EU) 2023/1542): GS1 Digital Link GTIN-14 Modulo-10, Annex VI/XIII validation, /01/* cookie/GA4 leak scanner, and pre-CNY print approval sheet.",
+  "license": "MIT",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "eu-battery-dpp": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "eu-battery-passport",
+    "2023-1542",
+    "digital-product-passport",
+    "dpp",
+    "gs1-digital-link",
+    "gtin-14",
+    "zod",
+    "tdddg",
+    "ebike",
+    "compliance"
+  ],
+  "homepage": "https://siteready.agiscorecard.com/eu-battery",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/f-tiger/siteready-ai.git",
+    "directory": "packages/eu-battery-dpp"
+  },
+  "bugs": {
+    "url": "https://github.com/f-tiger/siteready-ai/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@siteready/core-audit": "workspace:^",
+    "zod": "^3.24.2"
+  }
+}

@@ -1,0 +1,84 @@
+name: Official MCP Registry Keyless OIDC Auto-Publish
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "server.json"
+      - "packages/mcp-server/**"
+      - "tools/seo/publish-mcp-registry.mjs"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run deterministic schema & collision dry-run without publishing"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: mcp-registry-oidc-publish
+  cancel-in-progress: false
+
+jobs:
+  publish-mcp-registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Download official mcp-publisher CLI
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          ARCH="amd64"
+          if [ "$(uname -m)" = "aarch64" ]; then
+            ARCH="arm64"
+          fi
+          mkdir -p /tmp/mcp-publisher-bin
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_${ARCH}.tar.gz" \
+            -o /tmp/mcp-publisher-bin/mcp-publisher.tar.gz
+          tar -xzf /tmp/mcp-publisher-bin/mcp-publisher.tar.gz -C /tmp/mcp-publisher-bin
+          chmod +x /tmp/mcp-publisher-bin/mcp-publisher
+          cp /tmp/mcp-publisher-bin/mcp-publisher /tmp/mcp-publisher
+          echo "/tmp/mcp-publisher-bin" >> "${GITHUB_PATH}"
+          /tmp/mcp-publisher --version
+
+      - name: Execute Schema-Safe Keyless OIDC MCP Registry Publisher
+        env:
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          PROD_BASE_URL: "https://siteready.agiscorecard.com"
+        run: |
+          mkdir -p /tmp/mcp-registry-artifacts
+          DRY_FLAG=""
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+          node tools/seo/publish-mcp-registry.mjs \
+            ${DRY_FLAG} \
+            --out /tmp/mcp-registry-artifacts/mcp-registry-publish-report.json
+
+      - name: Upload MCP Registry Publish Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-registry-publish-report
+          path: /tmp/mcp-registry-artifacts/*.json
+          retention-days: 30

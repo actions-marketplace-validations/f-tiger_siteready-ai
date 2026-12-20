@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build packages, <2s Action bundle & .mcpb Desktop Extension
+        run: pnpm build && pnpm build:mcpb
+
+      - name: Run Vitest suite
+        run: pnpm test
+
+      - name: Run TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Smoke test pre-bundled <2s GitHub Action
+        uses: ./
+        with:
+          url: "https://siteready.agiscorecard.com"
+          html_file: "tools/ci-action/smoke-fixture.html"
+          dpp_gtin: "4006381333931"
+          dpp_serial: "BAT2027DE01"
+          fail_on_wcag_errors: "true"
+          sarif_file: "/tmp/siteready-smoke.sarif"
+
+      - name: Validate Official MCP Registry manifest (dry-run)
+        run: node tools/seo/publish-mcp-registry.mjs --dry-run
+
+      - name: Enforce license purity (0 GPL/AGPL)
+        run: pnpm license-check
