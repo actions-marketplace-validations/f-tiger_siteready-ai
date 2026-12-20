@@ -1,0 +1,34 @@
+name: Upload Release Assets (.mcpb)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach .mcpb asset to"
+        required: true
+        default: "v1.1.3"
+
+permissions:
+  contents: write
+
+jobs:
+  attach-mcpb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install
+      - run: pnpm build && pnpm build:mcpb
+      - name: Upload .mcpb Desktop Extension to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: gh release upload "$TARGET_TAG" dist/mcpb/*.mcpb --clobber
