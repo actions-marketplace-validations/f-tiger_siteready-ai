@@ -2,6 +2,7 @@
 
 [![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-SiteReady%20AI%20v1.1.4-2563eb?logo=github)](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.f--tiger%2Fsiteready--ai%401.1.4-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=siteready)
+[![SiteReady AI MCP server](https://glama.ai/mcp/servers/f-tiger/siteready-ai/badges/score.svg)](https://glama.ai/mcp/servers/f-tiger/siteready-ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![CI](https://github.com/f-tiger/siteready-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/f-tiger/siteready-ai/actions/workflows/ci.yml)
 [![SiteReady AI Live Audit](https://siteready.agiscorecard.com/api/badge?url=https%3A%2F%2Fsiteready.agiscorecard.com)](https://siteready.agiscorecard.com/check/siteready.agiscorecard.com)
@@ -59,6 +60,11 @@ Prefer an Agent Skill? Install directly from GitHub:
 ```bash
 npx skills add f-tiger/siteready-ai --skill siteready-audit
 ```
+
+### Inspect Online via Glama
+
+- Browse tools and maintenance score on the [SiteReady AI Glama MCP Server listing](https://glama.ai/mcp/servers/f-tiger/siteready-ai).
+- Test the server directly in the browser using [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ### 3. One-Click Desktop Extension (`.mcpb` Bundle)
 
