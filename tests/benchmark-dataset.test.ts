@@ -126,4 +126,49 @@ describe("CC-BY-4.0 273-site EU SMB & OSS benchmark dataset mirror", () => {
     expect(readmeText).toContain("35%");
     expect(readmeText).toContain("pydantic.dev");
   });
+
+  it("verifies 2027-02-18 Annex XIII readiness CSV/JSON parity, tier counts, and zero Negative-ICP hits", () => {
+    const annexCsvPath = path.join(BENCHMARKS_DIR, "eu-battery-dpp-2027-02-18-annex-xiii-readiness.csv");
+    const annexJsonPath = path.join(BENCHMARKS_DIR, "eu-battery-dpp-2027-02-18-annex-xiii-readiness.json");
+    const csvLines = fs.readFileSync(annexCsvPath, "utf8").trim().split(/\r?\n/);
+    const jsonRaw = fs.readFileSync(annexJsonPath, "utf8");
+    const annex = JSON.parse(jsonRaw) as {
+      licenseName: string;
+      statutoryEnforcementDate: string;
+      disclaimer: string;
+      tierSummary: {
+        totalRequirements: number;
+        publicTier1Count: number;
+        repairerViesTier2Count: number;
+        notifiedBodyTier3Count: number;
+      };
+      requirements: Array<{ requirement_id: string; visibility_tier: string; live_tool_url: string }>;
+    };
+
+    expect(annex.licenseName).toBe("CC-BY-4.0");
+    expect(annex.statutoryEnforcementDate).toBe("2027-02-18");
+    expect(annex.disclaimer).toContain("NOT as the statutory 10-year EU Economic Operator");
+    expect(csvLines).toHaveLength(25); // header + 24 requirements
+    expect(annex.requirements).toHaveLength(24);
+    expect(annex.tierSummary.totalRequirements).toBe(24);
+    expect(
+      annex.tierSummary.publicTier1Count +
+        annex.tierSummary.repairerViesTier2Count +
+        annex.tierSummary.notifiedBodyTier3Count
+    ).toBe(24);
+    expect(
+      annex.requirements.every((r) => r.live_tool_url.startsWith("https://siteready.agiscorecard.com/"))
+    ).toBe(true);
+
+    const combined = `${csvLines.join("\n")}\n${jsonRaw}`;
+    expect(combined).not.toMatch(/\b(?:NYSE|NASDAQ|HKEX|SSE|SZSE):/i);
+    for (const token of NEGATIVE_ICP_TOKENS) {
+      if (token.length >= 6 || /[^\x00-\x7f]/.test(token)) {
+        expect(combined.toLowerCase()).not.toContain(token);
+      } else {
+        const re = new RegExp(`(?:^|[^a-z0-9])${token}(?:$|[^a-z0-9])`, "i");
+        expect(re.test(combined)).toBe(false);
+      }
+    }
+  });
 });

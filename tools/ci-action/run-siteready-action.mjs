@@ -44,6 +44,7 @@ export function parseCliArgs(argv = process.argv.slice(2), env = process.env) {
     dppGtin: env.INPUT_DPP_GTIN ?? "",
     dppSerial: env.INPUT_DPP_SERIAL ?? "",
     dppBatch: env.INPUT_DPP_BATCH ?? "",
+    dppCsv: env.INPUT_DPP_CSV ?? "",
     requireLlmsTxt: parseBoolFlag(env.INPUT_REQUIRE_LLMS_TXT, false),
     failOnWcagErrors: parseBoolFlag(env.INPUT_FAIL_ON_WCAG_ERRORS, false),
     maxWcagErrors: parseOptionalInt(env.INPUT_MAX_WCAG_ERRORS),
@@ -75,6 +76,10 @@ export function parseCliArgs(argv = process.argv.slice(2), env = process.env) {
         break;
       case "--dpp-batch":
         opts.dppBatch = next ?? "";
+        i += 1;
+        break;
+      case "--dpp-csv":
+        opts.dppCsv = next ?? "";
         i += 1;
         break;
       case "--require-llms-txt":
@@ -189,6 +194,58 @@ export function verifyDppGs1({ dppGtin, dppSerial, dppBatch }) {
   };
 }
 
+export function verifyDppBomCsv(csvFilePath) {
+  const cleanPath = String(csvFilePath ?? "").trim();
+  if (!cleanPath) return null;
+  const resolved = path.resolve(cleanPath);
+  const raw = fs.readFileSync(resolved, "utf8").replace(/\r\n/g, "\n").trim();
+  const lines = raw.split("\n").filter((l) => l.trim().length > 0);
+  if (lines.length < 2) {
+    throw new Error("dpp_csv must include a header row and at least 1 SKU row.");
+  }
+  if (lines.length > 501) {
+    throw new Error(`dpp_csv exceeds 500-row batch limit (${lines.length - 1} rows).`);
+  }
+  const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+  const idxOf = (names) => headers.findIndex((h) => names.includes(h));
+  const gtinIdx = idxOf(["gtin", "gtin14", "ean", "upc"]);
+  if (gtinIdx < 0) {
+    throw new Error("dpp_csv header must contain a `gtin` (or `ean`/`gtin14`) column.");
+  }
+  const skuIdx = idxOf(["sku", "model", "id"]);
+  const serialIdx = idxOf(["serial", "sn", "dpp_serial"]);
+  const batchIdx = idxOf(["batch", "lot", "dpp_batch"]);
+
+  const rows = lines.slice(1).map((line, i) => {
+    const cols = line.split(",").map((c) => c.trim());
+    const sku = (skuIdx >= 0 ? cols[skuIdx] : "") || `ROW-${i + 1}`;
+    const check = verifyDppGs1({
+      dppGtin: cols[gtinIdx] ?? "",
+      dppSerial: serialIdx >= 0 ? cols[serialIdx] ?? "" : "",
+      dppBatch: batchIdx >= 0 ? cols[batchIdx] ?? "" : "",
+    }) || {
+      valid: false,
+      gtin14: "",
+      digitalLinkPath: "",
+      digitalLinkUrl: "",
+      issues: ["GTIN is required."],
+    };
+    return { sku, ...check };
+  });
+
+  const passedCount = rows.filter((r) => r.valid).length;
+  const failedRows = rows.filter((r) => !r.valid);
+  return {
+    valid: failedRows.length === 0,
+    totalCount: rows.length,
+    passedCount,
+    failedCount: failedRows.length,
+    summaryRatio: `${passedCount}/${rows.length}`,
+    rows,
+    issues: failedRows.map((r) => `${r.sku}: ${r.issues.join("; ")}`),
+  };
+}
+
 export function verifyLlmsTxtV21(content, expectedOrigin) {
   const text = String(content ?? "").replace(/\r\n/g, "\n").trim();
   const issues = [];
@@ -248,7 +305,7 @@ async function fetchLiveLlmsTxt(origin, { fetchFn = globalThis.fetch, lookupFn }
       redirect: "manual",
       headers: {
         Accept: "text/plain,text/markdown;q=0.9,*/*;q=0.1",
-        "User-Agent": "SiteReadyAI-GitHubAction/1.1 (+https://github.com/f-tiger/siteready-ai)",
+        "User-Agent": "SiteReadyAI-GitHubAction/1.2 (+https://github.com/f-tiger/siteready-ai)",
       },
       signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
     });
@@ -299,6 +356,7 @@ export function buildDeepLinks(auditedUrl, dppResult) {
   return {
     readinessUrl: `${SITEREADY_ORIGIN}/ai-agent-readiness-checker?url=${encodedUrl}&${utm}`,
     bfsgUrl: `${SITEREADY_ORIGIN}/bfsg-accessibility-checker?url=${encodedUrl}&${utm}`,
+    euBatteryUrl: `${SITEREADY_ORIGIN}/eu-battery?${utm}`,
     gs1Url:
       dppResult && dppResult.gtin14
         ? `${SITEREADY_ORIGIN}/eu-battery/tools/gs1-battery-qr-checker?gtin=${encodeURIComponent(
@@ -314,7 +372,7 @@ export function buildDeepLinks(auditedUrl, dppResult) {
 }
 
 export function buildSarifReport(result) {
-  const { report, llmsLive, dpp } = result;
+  const { report, llmsLive, dpp, dppBom } = result;
   const rules = new Map();
   const sarifResults = [];
 
@@ -374,6 +432,22 @@ export function buildSarifReport(result) {
     });
   }
 
+  if (dppBom && !dppBom.valid) {
+    const ruleId = "siteready/eu-battery-dpp-bom-csv";
+    rules.set(ruleId, {
+      id: ruleId,
+      name: "EU Battery Regulation (EU) 2023/1542 Batch BOM CSV Check",
+      shortDescription: { text: "One or more battery SKUs failed GTIN-14 Modulo-10 or GS1 Set-82 validation" },
+      helpUri: `${SITEREADY_ORIGIN}/eu-battery`,
+    });
+    sarifResults.push({
+      ruleId,
+      level: "error",
+      message: { text: dppBom.issues.slice(0, 10).join("; ") },
+      locations: [{ physicalLocation: { artifactLocation: { uri: report.url } } }],
+    });
+  }
+
   return {
     $schema: "https://json.schemastore.org/sarif-2.1.0.json",
     version: "2.1.0",
@@ -383,7 +457,7 @@ export function buildSarifReport(result) {
           driver: {
             name: "SiteReady AI",
             informationUri: "https://github.com/f-tiger/siteready-ai",
-            version: "1.1.4",
+            version: "1.2.0",
             rules: [...rules.values()],
           },
         },
@@ -394,7 +468,7 @@ export function buildSarifReport(result) {
 }
 
 export function buildStepSummary(result) {
-  const { report, llmsLive, dpp, links, passed, failureReasons } = result;
+  const { report, llmsLive, dpp, dppBom, links, passed, failureReasons } = result;
   const statusEmoji = passed ? "PASS" : "FAIL";
   const lines = [
     PR_STICKY_COMMENT_MARKER,
@@ -412,6 +486,16 @@ export function buildStepSummary(result) {
     lines.push(
       `| EU Battery DPP GS1 (01) | ${dpp.valid ? "Valid" : "Invalid"} | ${
         dpp.valid ? `\`${dpp.digitalLinkPath}\` (GTIN-14 \`${dpp.gtin14}\`)` : dpp.issues.join("; ")
+      } |`
+    );
+  }
+
+  if (dppBom) {
+    lines.push(
+      `| EU Battery DPP BOM CSV | ${dppBom.valid ? "Valid" : "Invalid"} (${dppBom.summaryRatio}) | ${
+        dppBom.valid
+          ? `${dppBom.passedCount} SKUs normalized to GTIN-14 ahead of 2027-02-18`
+          : dppBom.issues.slice(0, 3).join("; ")
       } |`
     );
   }
@@ -434,7 +518,7 @@ export function buildStepSummary(result) {
     "### Live Scorecard, Fix-Packs & README Badge",
     `- [Public Domain Scorecard](${links.scorecardUrl}) · [AI-Agent Readiness & \`llms.txt\` Fix-Pack](${links.readinessUrl})`,
     `- [German BFSG § 14 / WCAG 2.2 Fix-Pack](${links.bfsgUrl}) · [EU Battery DPP GS1 & CMYK K100 Print Lock](${links.gs1Url})`,
-    `- [Zero-install Remote MCP](${links.mcpUrl}) · [One-Time Fix-Pack Plans ($9.90 / $29 / $99)](${links.pricingUrl})`,
+    `- [EU Battery Passport Compiler (2027-02-18)](${links.euBatteryUrl}) · [Zero-install Remote MCP](${links.mcpUrl}) · [One-Time Fix-Pack Plans ($9.90 / $29 / $99)](${links.pricingUrl})`,
     "",
     `README Badge: \`${links.badgeMarkdown}\``,
     "",
@@ -498,6 +582,7 @@ export async function runSiteReadyCliAudit(rawOpts, deps = {}) {
     dppGtin: "",
     dppSerial: "",
     dppBatch: "",
+    dppCsv: "",
     requireLlmsTxt: false,
     failOnWcagErrors: false,
     maxWcagErrors: null,
@@ -559,6 +644,7 @@ export async function runSiteReadyCliAudit(rawOpts, deps = {}) {
     dppSerial: opts.dppSerial,
     dppBatch: opts.dppBatch,
   });
+  const dppBom = verifyDppBomCsv(opts.dppCsv);
 
   const failureReasons = [];
   if (opts.requireLlmsTxt && !llmsLive.valid) {
@@ -579,9 +665,15 @@ export async function runSiteReadyCliAudit(rawOpts, deps = {}) {
   if (dpp && !dpp.valid) {
     failureReasons.push(`EU Battery DPP GS1 check failed: ${dpp.issues.join("; ")}`);
   }
+  if (dppBom && !dppBom.valid) {
+    failureReasons.push(
+      `EU Battery DPP BOM CSV check failed (${dppBom.summaryRatio}): ${dppBom.issues.slice(0, 3).join("; ")}`
+    );
+  }
 
   const passed = failureReasons.length === 0;
-  const links = buildDeepLinks(report.url, dpp);
+  const firstCsvDpp = dpp ?? dppBom?.rows?.find((r) => r.valid) ?? null;
+  const links = buildDeepLinks(report.url, firstCsvDpp);
   let sarifPath = "";
 
   const result = {
@@ -590,6 +682,7 @@ export async function runSiteReadyCliAudit(rawOpts, deps = {}) {
     report,
     llmsLive,
     dpp,
+    dppBom,
     links,
     sarif: null,
     outputs: {},
@@ -611,7 +704,8 @@ export async function runSiteReadyCliAudit(rawOpts, deps = {}) {
     wcag_warnings: String(report.wcag.issueCounts.warnings),
     llms_txt_live_status: llmsLive.status,
     llms_txt_generated_links: String(report.llmsTxt.linkCount),
-    dpp_digital_link: dpp?.digitalLinkPath ?? "",
+    dpp_digital_link: dpp?.digitalLinkPath ?? firstCsvDpp?.digitalLinkPath ?? "",
+    dpp_csv_summary: dppBom?.summaryRatio ?? "",
     report_url: links.readinessUrl,
     bfsg_report_url: links.bfsgUrl,
     badge_markdown: links.badgeMarkdown,

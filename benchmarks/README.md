@@ -5,6 +5,7 @@
 **Files:**
 - [`eu-smb-ai-readiness-2026-12.csv`](./eu-smb-ai-readiness-2026-12.csv) — 273 rows, 28 columns (RFC 4180 CSV, zero formula-injection prefixes)
 - [`eu-smb-ai-readiness-2026-12.json`](./eu-smb-ai-readiness-2026-12.json) — Machine-readable summary, platform breakdowns, methodology, sample limitations & all 273 records
+- [`eu-battery-dpp-2027-02-18-annex-xiii-readiness.csv`](./eu-battery-dpp-2027-02-18-annex-xiii-readiness.csv) & [`eu-battery-dpp-2027-02-18-annex-xiii-readiness.json`](./eu-battery-dpp-2027-02-18-annex-xiii-readiness.json) — 24 statutory Regulation (EU) 2023/1542 Annex XIII / Annex VI, GS1 Digital Link (`01`/`21`/`10`), CMYK K100 QR, and TDDDG § 25 zero-cookie gates ahead of the `2027-02-18` mandatory enforcement deadline
 - **Live mirror & interactive index:** https://siteready.agiscorecard.com/benchmarks
 
 ---
