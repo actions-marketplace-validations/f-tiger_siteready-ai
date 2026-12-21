@@ -102,6 +102,22 @@ node packages/core-audit/dist/cli.js check https://your-site.example
 
 ---
 
+## Public Empirical Benchmark Dataset (CC-BY-4.0 · `n=273`)
+
+Download the anonymized December 2026 scan of **273 reachable endpoints** (`202` anonymized EU-selling SMB hardware/D2C storefronts + `71` public OSS documentation URLs across `70` unique OSS domains; `24` Negative-ICP enterprises excluded, `30` unreachable):
+
+- **Download:** [`benchmarks/eu-smb-ai-readiness-2026-12.csv`](./benchmarks/eu-smb-ai-readiness-2026-12.csv) · [`benchmarks/eu-smb-ai-readiness-2026-12.json`](./benchmarks/eu-smb-ai-readiness-2026-12.json) · [Dataset Card & Limitations](./benchmarks/README.md)
+- **Live Index & Tools:** [Benchmarks](https://siteready.agiscorecard.com/benchmarks?utm_source=github_oss&utm_medium=oss&utm_campaign=siteready_ai_dataset) · [WooCommerce AI Shopping Rescue (`UCP`/`ACP`)](https://siteready.agiscorecard.com/woocommerce-ai-shopping-rescue?utm_source=github_oss&utm_medium=oss&utm_campaign=siteready_ai_dataset) · [EU Battery DPP (2027-02-18)](https://siteready.agiscorecard.com/eu-battery?utm_source=github_oss&utm_medium=oss&utm_campaign=siteready_ai_dataset) · [Instant Check (`/check/<domain>`)](https://siteready.agiscorecard.com/check/siteready.agiscorecard.com)
+
+| Key Finding | Result |
+| --- | --- |
+| Shopify vs non-Shopify `/llms.txt` gap | **`123/124` (`99.2%`)** Shopify (`115` auto-generated UCP boilerplate) vs **`11/22` (`50.0%`)** WooCommerce & **`10/56` (`17.9%`)** custom SMB |
+| Strict Nov 2026 `llms.txt` v2.1 (`Base URL:`, no `## Optional`) | **`0/273` (`0.0%`)** passed · **`8/71`** OSS docs still serve deprecated `## Optional` |
+| Live GS1 `/01/{gtin14}/(21\|10)/` EU Battery DPP link | **`0/202` (`0.0%`)** EU SMB storefronts ahead of `2027-02-18` |
+| Automated WCAG 2.2 AA DOM (~35% subset) & § 14 BFSG | **`11/202` (`5.4%`)** EU SMB passed 6/6 (`18.25` avg errors) · **`22/202` (`10.9%`)** BFSG link · **`3/3`** overlay-widget sites failed DOM checks |
+
+---
+
 ## Open-Core Architecture Boundary
 
 | Layer | License | What It Includes |
