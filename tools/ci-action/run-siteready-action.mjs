@@ -194,19 +194,81 @@ export function verifyDppGs1({ dppGtin, dppSerial, dppBatch }) {
   };
 }
 
+export function parseCsvRecords(rawText) {
+  const text = String(rawText ?? "").replace(/^\uFEFF/, "");
+  const records = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+  let fieldStarted = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+
+    if (ch === '"' && !fieldStarted && field.trim().length === 0) {
+      inQuotes = true;
+      fieldStarted = true;
+      field = "";
+    } else if (ch === ",") {
+      row.push(field.trim());
+      field = "";
+      fieldStarted = false;
+    } else if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && text[i + 1] === "\n") {
+        i += 1;
+      }
+      row.push(field.trim());
+      if (row.some((cell) => cell.length > 0)) {
+        records.push(row);
+      }
+      row = [];
+      field = "";
+      fieldStarted = false;
+    } else {
+      if (ch !== " " && ch !== "\t") {
+        fieldStarted = true;
+      }
+      field += ch;
+    }
+  }
+
+  if (inQuotes) {
+    throw new Error("dpp_csv contains an unterminated quoted field.");
+  }
+
+  row.push(field.trim());
+  if (row.some((cell) => cell.length > 0)) {
+    records.push(row);
+  }
+  return records;
+}
+
 export function verifyDppBomCsv(csvFilePath) {
   const cleanPath = String(csvFilePath ?? "").trim();
   if (!cleanPath) return null;
   const resolved = path.resolve(cleanPath);
-  const raw = fs.readFileSync(resolved, "utf8").replace(/\r\n/g, "\n").trim();
-  const lines = raw.split("\n").filter((l) => l.trim().length > 0);
-  if (lines.length < 2) {
+  const raw = fs.readFileSync(resolved, "utf8");
+  const records = parseCsvRecords(raw);
+  if (records.length < 2) {
     throw new Error("dpp_csv must include a header row and at least 1 SKU row.");
   }
-  if (lines.length > 501) {
-    throw new Error(`dpp_csv exceeds 500-row batch limit (${lines.length - 1} rows).`);
+  if (records.length > 501) {
+    throw new Error(`dpp_csv exceeds 500-row batch limit (${records.length - 1} rows).`);
   }
-  const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+  const headers = records[0].map((h) => h.trim().toLowerCase());
   const idxOf = (names) => headers.findIndex((h) => names.includes(h));
   const gtinIdx = idxOf(["gtin", "gtin14", "ean", "upc"]);
   if (gtinIdx < 0) {
@@ -216,8 +278,7 @@ export function verifyDppBomCsv(csvFilePath) {
   const serialIdx = idxOf(["serial", "sn", "dpp_serial"]);
   const batchIdx = idxOf(["batch", "lot", "dpp_batch"]);
 
-  const rows = lines.slice(1).map((line, i) => {
-    const cols = line.split(",").map((c) => c.trim());
+  const rows = records.slice(1).map((cols, i) => {
     const sku = (skuIdx >= 0 ? cols[skuIdx] : "") || `ROW-${i + 1}`;
     const check = verifyDppGs1({
       dppGtin: cols[gtinIdx] ?? "",
@@ -343,7 +404,7 @@ async function fetchLiveLlmsTxt(origin, { fetchFn = globalThis.fetch, lookupFn }
 }
 
 export function buildDeepLinks(auditedUrl, dppResult) {
-  const encodedUrl = encodeURIComponent(auditedUrl);
+  const encodedUrl = encodeURIComponent(auditedUrl).replace(/\(/g, "%28").replace(/\)/g, "%29");
   const utm = "utm_source=github_action&utm_medium=ci_summary";
   let hostSlug = "your-domain.example";
   try {
@@ -352,7 +413,7 @@ export function buildDeepLinks(auditedUrl, dppResult) {
     // keep fallback
   }
   const badgeImageUrl = `${SITEREADY_ORIGIN}/api/badge?url=${encodedUrl}`;
-  const scorecardUrl = `${SITEREADY_ORIGIN}/check/${encodeURIComponent(hostSlug)}?${utm}`;
+  const scorecardUrl = `${SITEREADY_ORIGIN}/check/${encodeURIComponent(hostSlug).replace(/\(/g, "%28").replace(/\)/g, "%29")}?${utm}`;
   return {
     readinessUrl: `${SITEREADY_ORIGIN}/ai-agent-readiness-checker?url=${encodedUrl}&${utm}`,
     bfsgUrl: `${SITEREADY_ORIGIN}/bfsg-accessibility-checker?url=${encodedUrl}&${utm}`,
@@ -467,9 +528,37 @@ export function buildSarifReport(result) {
   };
 }
 
+export function sanitizeMarkdownTableCell(raw) {
+  return String(raw ?? "")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\|/g, "\\|")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\[/g, "\\[")
+    .replace(/\]/g, "\\]")
+    .replace(/`/g, "\\`")
+    .trim();
+}
+
+function sanitizeMarkdownCodeCell(raw) {
+  return String(raw ?? "")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .replace(/\|/g, "%7C")
+    .replace(/`/g, "%60")
+    .replace(/</g, "%3C")
+    .replace(/>/g, "%3E")
+    .trim();
+}
+
 export function buildStepSummary(result) {
   const { report, llmsLive, dpp, dppBom, links, passed, failureReasons } = result;
   const statusEmoji = passed ? "PASS" : "FAIL";
+  const llmsDetail = llmsLive.issues.length
+    ? sanitizeMarkdownTableCell(llmsLive.issues[0])
+    : `${llmsLive.linkCount} relative links verified`;
   const lines = [
     PR_STICKY_COMMENT_MARKER,
     `## SiteReady AI — AI-Agent Readiness, WCAG 2.2 AA & EU Compliance (${statusEmoji})`,
@@ -478,39 +567,45 @@ export function buildStepSummary(result) {
     "",
     `| Signal | Result | Detail |`,
     `|---|---|---|`,
-    `| Audited Target | \`${report.url}\` | ${report.htmlByteLength.toLocaleString("en-US")} bytes fetched cleanly |`,
-    `| Live \`/llms.txt\` (v2.1) | \`${llmsLive.status}\` | ${llmsLive.issues.length ? llmsLive.issues[0] : `${llmsLive.linkCount} relative links verified`} |`,
-    `| Generated \`llms.txt\` Preview | ${report.llmsTxt.linkCount} links | Spec \`${report.llmsTxt.specVersion}\` across ${report.llmsTxt.sections.length} sections |`,
+    `| Audited Target | \`${sanitizeMarkdownCodeCell(report.url)}\` | ${report.htmlByteLength.toLocaleString("en-US")} bytes fetched cleanly |`,
+    `| Live \`/llms.txt\` (v2.1) | \`${sanitizeMarkdownCodeCell(llmsLive.status)}\` | ${llmsDetail} |`,
+    `| Generated \`llms.txt\` Preview | ${report.llmsTxt.linkCount} links | Spec \`${sanitizeMarkdownCodeCell(report.llmsTxt.specVersion)}\` across ${report.llmsTxt.sections.length} sections |`,
     `| WCAG 2.2 AA DOM Rules | ${report.wcag.passedChecks}/${report.wcag.totalChecks} passed | ${report.wcag.issueCounts.errors} errors, ${report.wcag.issueCounts.warnings} warnings |`,
   ];
 
   if (dpp) {
     lines.push(
       `| EU Battery DPP GS1 (01) | ${dpp.valid ? "Valid" : "Invalid"} | ${
-        dpp.valid ? `\`${dpp.digitalLinkPath}\` (GTIN-14 \`${dpp.gtin14}\`)` : dpp.issues.join("; ")
+        dpp.valid
+          ? `\`${sanitizeMarkdownCodeCell(dpp.digitalLinkPath)}\` (GTIN-14 \`${sanitizeMarkdownCodeCell(dpp.gtin14)}\`)`
+          : sanitizeMarkdownTableCell(dpp.issues.join("; "))
       } |`
     );
   }
 
   if (dppBom) {
     lines.push(
-      `| EU Battery DPP BOM CSV | ${dppBom.valid ? "Valid" : "Invalid"} (${dppBom.summaryRatio}) | ${
+      `| EU Battery DPP BOM CSV | ${dppBom.valid ? "Valid" : "Invalid"} (${sanitizeMarkdownTableCell(dppBom.summaryRatio)}) | ${
         dppBom.valid
           ? `${dppBom.passedCount} SKUs normalized to GTIN-14 ahead of 2027-02-18`
-          : dppBom.issues.slice(0, 3).join("; ")
+          : sanitizeMarkdownTableCell(dppBom.issues.slice(0, 3).join("; "))
       } |`
     );
   }
 
   if (failureReasons.length > 0) {
-    lines.push("", "### Blocking Gate Failures", ...failureReasons.map((r) => `- ${r}`));
+    lines.push(
+      "",
+      "### Blocking Gate Failures",
+      ...failureReasons.map((r) => `- ${sanitizeMarkdownTableCell(r)}`)
+    );
   }
 
   if (report.wcag.issues.length > 0) {
     lines.push("", "### Top Deterministic DOM Issues");
     for (const issue of report.wcag.issues.slice(0, 8)) {
       lines.push(
-        `- **${issue.severity.toUpperCase()}** \`${issue.ruleId}\` (${issue.wcagCriterion}): ${issue.message}`
+        `- **${sanitizeMarkdownTableCell(String(issue.severity).toUpperCase())}** \`${sanitizeMarkdownCodeCell(issue.ruleId)}\` (${sanitizeMarkdownTableCell(issue.wcagCriterion)}): ${sanitizeMarkdownTableCell(issue.message)}`
       );
     }
   }

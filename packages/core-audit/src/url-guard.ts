@@ -196,6 +196,23 @@ export function isBlockedIp(rawIp: string): boolean {
       return isBlockedIpv4(wordsToIpv4(words[6], words[7]));
     }
 
+    // SIIT IPv4-translated ::ffff:0:0:0/96 (RFC 2765)
+    if (
+      words[0] === 0 &&
+      words[1] === 0 &&
+      words[2] === 0 &&
+      words[3] === 0 &&
+      words[4] === 0xffff &&
+      words[5] === 0
+    ) {
+      return true;
+    }
+
+    // RFC 6666 Discard-Only 100::/64
+    if (words[0] === 0x0100 && words[1] === 0 && words[2] === 0 && words[3] === 0) {
+      return true;
+    }
+
     // NAT64 well-known prefix 64:ff9b::/96 and local-use 64:ff9b:1::/48
     if (words[0] === 0x0064 && words[1] === 0xff9b) {
       if (words[2] === 1) return true;
@@ -229,6 +246,11 @@ export function isBlockedIp(rawIp: string): boolean {
       return true;
     }
 
+    // Deprecated site-local IPv6 fec0::/10 (RFC 3879)
+    if ((words[0] & 0xffc0) === 0xfec0) {
+      return true;
+    }
+
     return false;
   }
 
@@ -243,6 +265,7 @@ function isBlockedHostname(hostname: string): boolean {
     normalized === "localhost" ||
     normalized.endsWith(".localhost") ||
     normalized === "localhost.localdomain" ||
+    normalized.endsWith(".localhost.localdomain") ||
     normalized.endsWith(".local") ||
     normalized.endsWith(".internal")
   ) {
@@ -443,7 +466,15 @@ export async function guardedFetchHtml(
           `Exceeded maximum redirect limit of ${maxRedirects}.`
         );
       }
-      const nextUrl = new URL(location, currentUrl).toString();
+      let nextUrl: string;
+      try {
+        nextUrl = new URL(location, currentUrl).toString();
+      } catch {
+        throw new UrlGuardError(
+          "INVALID_URL",
+          `Redirect response (${response.status}) contained an invalid Location header.`
+        );
+      }
       currentUrl = await validateOutboundUrl(nextUrl, deps);
       continue;
     }
@@ -610,7 +641,23 @@ export async function guardedFetchOptionalResource(
           errorCode: !location ? "FETCH_ERROR" : "TOO_MANY_REDIRECTS",
         };
       }
-      const nextUrl = new URL(location, currentUrl).toString();
+      let nextUrl: string;
+      try {
+        nextUrl = new URL(location, currentUrl).toString();
+      } catch {
+        return {
+          ok: false,
+          url: rawUrl,
+          finalUrl: currentUrl.toString(),
+          status: response.status,
+          contentType: "",
+          body: "",
+          byteLength: 0,
+          isSoftHtmlFallback: false,
+          wafChallengeDetected: false,
+          errorCode: "FETCH_ERROR",
+        };
+      }
       currentUrl = await validateOutboundUrl(nextUrl, deps);
       continue;
     }
