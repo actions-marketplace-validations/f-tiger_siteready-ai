@@ -518,7 +518,7 @@ export function buildSarifReport(result) {
           driver: {
             name: "SiteReady AI",
             informationUri: "https://github.com/f-tiger/siteready-ai",
-            version: "1.2.0",
+            version: "1.3.0",
             rules: [...rules.values()],
           },
         },

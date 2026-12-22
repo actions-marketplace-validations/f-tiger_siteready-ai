@@ -1,13 +1,13 @@
 # SiteReady AI — Open-Core EU Battery Passport (2023/1542), `llms.txt` v2.1, WCAG 2.2 AA & MCP Toolkit
 
-[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-SiteReady%20AI%20v1.2.0-2563eb?logo=github)](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit)
-[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.f--tiger%2Fsiteready--ai%401.2.0-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=siteready)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-SiteReady%20AI%20v1.3.0-2563eb?logo=github)](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.f--tiger%2Fsiteready--ai%401.3.0-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=siteready)
 [![SiteReady AI MCP server](https://glama.ai/mcp/servers/f-tiger/siteready-ai/badges/score.svg)](https://glama.ai/mcp/servers/f-tiger/siteready-ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![CI](https://github.com/f-tiger/siteready-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/f-tiger/siteready-ai/actions/workflows/ci.yml)
 [![SiteReady AI Live Audit](https://siteready.agiscorecard.com/api/badge?url=https%3A%2F%2Fsiteready.agiscorecard.com)](https://siteready.agiscorecard.com/check/siteready.agiscorecard.com)
 
-**GitHub Marketplace:** [SiteReady AI Action](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit) · **Live Platform:** [siteready.agiscorecard.com](https://siteready.agiscorecard.com) · **WooCommerce AI Shopping Rescue (`UCP`/`ACP`):** [/woocommerce-ai-shopping-rescue](https://siteready.agiscorecard.com/woocommerce-ai-shopping-rescue) · **EU Battery Passport DPP (2027-02-18):** [/eu-battery](https://siteready.agiscorecard.com/eu-battery) · **Shopify & WooCommerce Storefront Kit:** [f-tiger/shopify-woocommerce-eu-battery-dpp](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp) · **Desktop Extension (`.mcpb`):** [v1.2.0 Download](https://github.com/f-tiger/siteready-ai/releases/download/v1.2.0/siteready-mcp-1.2.0.mcpb)
+**GitHub Marketplace:** [SiteReady AI Action](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit) · **Source & Releases:** [f-tiger/siteready-ai](https://github.com/f-tiger/siteready-ai) · **Live Platform:** [siteready.agiscorecard.com](https://siteready.agiscorecard.com) · **Self-Serve Rescue:** [/vs/profound](https://siteready.agiscorecard.com/vs/profound) · **Benchmarks (`n=273`):** [/benchmarks](https://siteready.agiscorecard.com/benchmarks) · **WooCommerce AI Shopping Rescue (`UCP`/`ACP`):** [/woocommerce-ai-shopping-rescue](https://siteready.agiscorecard.com/woocommerce-ai-shopping-rescue) · **EU Battery DPP (2027-02-18):** [/eu-battery](https://siteready.agiscorecard.com/eu-battery) · **Shopify & WooCommerce Storefront Kit:** [f-tiger/shopify-woocommerce-eu-battery-dpp](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp) · **Desktop Extension (`.mcpb`):** [v1.3.0 Download](https://github.com/f-tiger/siteready-ai/releases/download/v1.3.0/siteready-mcp-1.3.0.mcpb)
 
 100% stateless, **MIT-licensed** European compliance engineering and AI-search readiness toolkit — ready to run with **zero npm installation** via GitHub Marketplace, the Official MCP Registry, or a 1-click `.mcpb` Desktop Extension.
 
@@ -35,7 +35,7 @@ Live on [GitHub Marketplace](https://github.com/marketplace/actions/siteready-ai
     # dpp_csv: "./battery-skus-bom.csv"
 ```
 
-### 2. Official MCP Registry — Keyless Remote Streamable-HTTP (`io.github.f-tiger/siteready-ai@1.2.0`)
+### 2. Official MCP Registry — Keyless Remote Streamable-HTTP (`io.github.f-tiger/siteready-ai@1.3.0`)
 
 Connect directly in **Claude Code**, **Cursor**, **Windsurf**, or any Streamable-HTTP MCP host with zero local install:
 
@@ -75,7 +75,7 @@ npx skills add f-tiger/siteready-ai --skill eu-battery-dpp-2027
 
 Download the self-contained MIT stdio bundle directly from GitHub Releases and double-click to install in **Claude Desktop** or any compatible MCPB host:
 
-- **[Download `siteready-mcp-1.2.0.mcpb` (Release v1.2.0)](https://github.com/f-tiger/siteready-ai/releases/download/v1.2.0/siteready-mcp-1.2.0.mcpb)**
+- **[Download `siteready-mcp-1.3.0.mcpb` (Release v1.3.0)](https://github.com/f-tiger/siteready-ai/releases/download/v1.3.0/siteready-mcp-1.3.0.mcpb)**
 
 ---
 
