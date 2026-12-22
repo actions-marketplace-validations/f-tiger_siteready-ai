@@ -1,0 +1,268 @@
+{
+  "name": "SiteReady AI — EU Battery DPP (2023/1542) BOM GS1 GTIN-14 Validator",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "dpp-manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "dpp-weekly-trigger",
+      "name": "Weekly Monday Check (08:00 UTC)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://raw.githubusercontent.com/f-tiger/siteready-ai/main/benchmarks/eu-battery-dpp-2027-02-18-annex-xiii-readiness.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "dpp-fetch-annex-xiii",
+      "name": "Fetch Annex XIII 2027-02-18 Matrix (CC-BY-4.0)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://siteready.agiscorecard.com/api/public/verified-dpp-feed",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "dpp-fetch-verified-feed",
+      "name": "Fetch Verified EU DPP Feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "dpp-merge",
+      "name": "Merge Matrix & Verified Feed",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const matrix = $('Fetch Annex XIII 2027-02-18 Matrix (CC-BY-4.0)').first().json || {};\nconst feed = $('Fetch Verified EU DPP Feed').first().json || {};\n\n// Replace with your ERP/Google Sheets/CSV BOM rows:\nconst bomRows = [\n  { sku: 'EBIKE-LMT-720WH', gtin: '4006381333931', serial: 'BAT2027DE01', batch: '', category: 'LMT_EBIKE', kwh: 0.72 },\n  { sku: 'ESS-IND-5KWH', gtin: '04260000000011', serial: 'RV2027001', batch: '', category: 'INDUSTRIAL_OVER_2KWH', kwh: 5.12 },\n  { sku: 'INVALID-CHECKDIGIT-DEMO', gtin: '4006381333932', serial: 'BAD 01', batch: '', category: 'LMT_EBIKE', kwh: 0.50 },\n];\n\nconst CHARSET_82_RE = /^[!\"%&'()*+,\\-./0-9:;<=>?_A-Za-z]{1,20}$/;\n\nfunction isValidGtinMod10(raw) {\n  const digits = String(raw || '').replace(/\\D/g, '');\n  if (![8, 12, 13, 14].includes(digits.length)) return { valid: false, gtin14: '', reason: 'GTIN must be 8, 12, 13, or 14 digits' };\n  const gtin14 = digits.padStart(14, '0');\n  let sum = 0;\n  for (let i = 0; i < 13; i++) {\n    const d = Number(gtin14[i]);\n    sum += i % 2 === 0 ? d * 3 : d;\n  }\n  const expected = (10 - (sum % 10)) % 10;\n  const actual = Number(gtin14[13]);\n  return expected === actual\n    ? { valid: true, gtin14, reason: null }\n    : { valid: false, gtin14, reason: `Invalid GS1 Modulo-10 check digit (expected ${expected}, got ${actual})` };\n}\n\nconst results = bomRows.map((row) => {\n  const issues = [];\n  const g = isValidGtinMod10(row.gtin);\n  if (!g.valid) issues.push(g.reason);\n  const itemDppMandatory = row.category === 'LMT_EBIKE' || (row.category === 'INDUSTRIAL_OVER_2KWH' && Number(row.kwh) > 2);\n  if (itemDppMandatory) {\n    if (!row.serial) issues.push('Art. 77 requires GS1 AI (21) serial for LMT_EBIKE (zero 2 kWh exemption) and >2 kWh Industrial');\n    else if (!CHARSET_82_RE.test(row.serial)) issues.push('GS1 AI (21) serial violates Character Set 82');\n  } else if (row.batch && !CHARSET_82_RE.test(row.batch)) {\n    issues.push('GS1 AI (10) batch violates Character Set 82');\n  }\n  const digitalLinkPath = g.valid\n    ? row.serial\n      ? `/01/${g.gtin14}/21/${encodeURIComponent(row.serial)}`\n      : row.batch\n        ? `/01/${g.gtin14}/10/${encodeURIComponent(row.batch)}`\n        : `/01/${g.gtin14}`\n    : null;\n  return { ...row, gtin14: g.gtin14, itemDppMandatory, digitalLinkPath, valid: issues.length === 0, issues };\n});\n\nconst failed = results.filter((r) => !r.valid);\nconst passed = results.filter((r) => r.valid);\nconst enforcementDate = matrix.statutoryEnforcementDate || '2027-02-18';\nconst requirementCount = Array.isArray(matrix.requirements) ? matrix.requirements.length : 24;\nconst verifiedFeedCount = Array.isArray(feed.items) ? feed.items.length : 0;\n\nconst text = [\n  `:battery: *EU Battery DPP (Reg. (EU) 2023/1542) BOM Pre-Flight* (Deadline: ${enforcementDate})`,\n  `• BOM Summary: *${passed.length}/${results.length} SKUs valid* · ${failed.length} failed (Annex XIII gates tracked: ${requirementCount}, live verified feed items: ${verifiedFeedCount})`,\n  ...failed.map((f) => `• :x: \\`${f.sku}\\` (${f.category}): ${f.issues.join('; ')}`),\n  '',\n  '• Free GS1 Battery QR Checker: https://siteready.agiscorecard.com/eu-battery/tools/gs1-battery-qr-checker',\n  '• Pre-CNY CMYK K100 QR Lock ($79, 100% credited) & Compiler: https://siteready.agiscorecard.com/eu-battery',\n  '• Shopify/WooCommerce Zero-Cookie Storefront Kit: https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp'\n].join('\\n');\n\nreturn [{ json: { enforcementDate, total: results.length, passedCount: passed.length, failedCount: failed.length, hasFailures: failed.length > 0, results, text } }];"
+      },
+      "id": "dpp-validate-bom",
+      "name": "Validate GS1 GTIN-14 Mod-10 & Charset-82 BOM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "dpp-cond-fail",
+              "leftValue": "={{$json.hasFailures}}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "dpp-if-failed",
+      "name": "Any Failed BOM SKUs?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SLACK_WEBHOOK_URL}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "dpp-slack-alert",
+      "name": "Alert Engineering in Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Annex XIII 2027-02-18 Matrix (CC-BY-4.0)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Verified EU DPP Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Monday Check (08:00 UTC)": {
+      "main": [
+        [
+          {
+            "node": "Fetch Annex XIII 2027-02-18 Matrix (CC-BY-4.0)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Verified EU DPP Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Annex XIII 2027-02-18 Matrix (CC-BY-4.0)": {
+      "main": [
+        [
+          {
+            "node": "Merge Matrix & Verified Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Verified EU DPP Feed": {
+      "main": [
+        [
+          {
+            "node": "Merge Matrix & Verified Feed",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Matrix & Verified Feed": {
+      "main": [
+        [
+          {
+            "node": "Validate GS1 GTIN-14 Mod-10 & Charset-82 BOM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate GS1 GTIN-14 Mod-10 & Charset-82 BOM": {
+      "main": [
+        [
+          {
+            "node": "Any Failed BOM SKUs?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Failed BOM SKUs?": {
+      "main": [
+        [
+          {
+            "node": "Alert Engineering in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "source": "https://github.com/f-tiger/siteready-ai",
+    "license": "MIT"
+  }
+}

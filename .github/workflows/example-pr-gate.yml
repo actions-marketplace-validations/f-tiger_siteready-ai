@@ -1,0 +1,90 @@
+name: Example — SiteReady AI PR Compliance & Badge Gate
+
+# Copy this workflow into your own repository's `.github/workflows/siteready-pr-gate.yml`.
+# In downstream repos:
+#   1. Uncomment the `pull_request:` trigger below.
+#   2. Replace `url:` with your production storefront/docs origin (and remove `html_file:` for live scans).
+#   3. Set `post_pr_comment: "true"` and pass `github_token: ${{ secrets.GITHUB_TOKEN }}` to enable the sticky PR badge bot.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Canonical origin URL to audit"
+        required: false
+        default: "https://siteready.agiscorecard.com"
+      require_llms_txt:
+        description: "Fail step if /llms.txt v2.1 check fails"
+        required: false
+        default: "false"
+      fail_on_wcag_errors:
+        description: "Fail step on deterministic WCAG 2.2 AA DOM errors"
+        required: false
+        default: "true"
+      dpp_gtin:
+        description: "Optional GS1 GTIN to validate for EU Battery DPP (2023/1542)"
+        required: false
+        default: "4006381333931"
+      dpp_serial:
+        description: "Optional GS1 AI (21) serial identifier"
+        required: false
+        default: "BAT2027DE01"
+  # Downstream consumers: uncomment to gate every Pull Request automatically:
+  # pull_request:
+  #   branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+
+jobs:
+  siteready-gate:
+    name: SiteReady AI — llms.txt v2.1, WCAG 2.2 & EU Battery DPP Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run SiteReady AI Compliance Gate
+        id: siteready
+        # Downstream consumers: use `f-tiger/siteready-ai@v1` (zero-install <2s Marketplace Action).
+        uses: ./
+        with:
+          url: ${{ inputs.url || 'https://siteready.agiscorecard.com' }}
+          # Remove `html_file` in downstream repos when scanning a live staging/production URL:
+          html_file: "tools/ci-action/smoke-fixture.html"
+          dpp_gtin: ${{ inputs.dpp_gtin || '4006381333931' }}
+          dpp_serial: ${{ inputs.dpp_serial || 'BAT2027DE01' }}
+          require_llms_txt: ${{ inputs.require_llms_txt || 'false' }}
+          fail_on_wcag_errors: ${{ inputs.fail_on_wcag_errors || 'true' }}
+          # Set to "true" when triggered on pull_request to upsert the sticky PR compliance badge comment:
+          post_pr_comment: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+          sarif_file: "siteready-results.sarif"
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload SARIF 2.1.0 report to GitHub Code Scanning
+        if: always() && hashFiles('siteready-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        continue-on-error: true
+        with:
+          sarif_file: siteready-results.sarif
+
+      - name: Publish live README badge output to Job Summary
+        if: always()
+        env:
+          BADGE_MD: ${{ steps.siteready.outputs.badge_markdown }}
+          REPORT_URL: ${{ steps.siteready.outputs.report_url }}
+          DPP_LINK: ${{ steps.siteready.outputs.dpp_digital_link }}
+          PASSED: ${{ steps.siteready.outputs.passed }}
+        run: |
+          {
+            echo "### SiteReady AI Gate Outputs"
+            echo ""
+            echo "$BADGE_MD"
+            echo ""
+            echo "- **Passed:** \`$PASSED\`"
+            echo "- **Public Scorecard:** $REPORT_URL"
+            echo "- **GS1 Digital Link:** \`$DPP_LINK\`"
+            echo "- **Copyable Badge Markdown:** \`$BADGE_MD\`"
+          } >> "$GITHUB_STEP_SUMMARY"

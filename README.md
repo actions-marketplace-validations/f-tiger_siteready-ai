@@ -59,7 +59,11 @@ Or add to your MCP client config:
 Prefer an Agent Skill? Install directly from GitHub:
 
 ```bash
+# AI-search llms.txt v2.1 & WCAG 2.2 AA DOM readiness skill
 npx skills add f-tiger/siteready-ai --skill siteready-audit
+
+# EU Battery Passport DPP (2023/1542) GS1 GTIN-14, BOM CSV & TDDDG § 25 skill
+npx skills add f-tiger/siteready-ai --skill eu-battery-dpp-2027
 ```
 
 ### Inspect Online via Glama
@@ -103,6 +107,27 @@ node packages/core-audit/dist/cli.js check https://your-site.example
 ```
 
 - **Shopify OS 2.0 & WooCommerce (`<8 KB`) Zero-Cookie Storefront Kit + ZH/DE/EN Engineering Guide**: [github.com/f-tiger/shopify-woocommerce-eu-battery-dpp](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp)
+
+---
+
+## Workflow Templates (`n8n`), PR Gate Example & Storefront Companion Kit
+
+- **Agent Skills (`SKILL.md`):**
+  - [`skills/siteready-audit/SKILL.md`](./skills/siteready-audit/SKILL.md) — `llms.txt` v2.1 & WCAG 2.2 AA DOM audit workflow
+  - [`skills/eu-battery-dpp-2027/SKILL.md`](./skills/eu-battery-dpp-2027/SKILL.md) — Regulation (EU) 2023/1542 (`2027-02-18`) GTIN-14 Mod-10, 500-SKU BOM CSV, and TDDDG § 25 `/01/*` zero-cookie workflow
+- **Copy-Paste GitHub Actions PR Compliance Badge Bot:**
+  - [`.github/workflows/example-pr-gate.yml`](./.github/workflows/example-pr-gate.yml) — sticky PR comment with visual live compliance badge, SARIF 2.1.0 upload, and EU Battery DPP GS1 validation
+- **Ready-to-Import `n8n` Automation Templates (Zero Hardcoded Secrets):**
+  - [`templates/n8n/competitor-llms-wcag-drift-monitor.json`](./templates/n8n/competitor-llms-wcag-drift-monitor.json) — daily `GET https://siteready.agiscorecard.com/api/public/audit-json` drift monitor with Slack alerts, live scorecard URLs, and SVG badges
+  - [`templates/n8n/eu-battery-dpp-bom-validator.json`](./templates/n8n/eu-battery-dpp-bom-validator.json) — fetches the live CC-BY-4.0 Annex XIII matrix + `/api/public/verified-dpp-feed` and runs GS1 GTIN-14 Mod-10 & Character Set 82 BOM checks before printing
+- **Zero-Auth Public Endpoints & Self-Serve Rescue:**
+  - Zero-Auth GET Audit Oracle: `https://siteready.agiscorecard.com/api/public/audit-json?url=https%3A%2F%2Fexample.com` (`&format=markdown` supported)
+  - A2A Agent Card (`v1.0.0`): `https://siteready.agiscorecard.com/.well-known/agent-card.json` (and legacy alias `/.well-known/agent.json`)
+  - Self-Serve Profound Alternative (`$9.90 / $29 / $99` & `$79 / $499 / $1,499` EU DPP): [siteready.agiscorecard.com/vs/profound](https://siteready.agiscorecard.com/vs/profound)
+- **Shopify & WooCommerce Storefront Companion Kit (`f-tiger/shopify-woocommerce-eu-battery-dpp`):**
+  - Shopify OS 2.0 Liquid Section (zero OAuth, zero cookies): [`shopify/sections/eu-battery-dpp-block.liquid`](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp/blob/main/shopify/sections/eu-battery-dpp-block.liquid)
+  - WooCommerce `<8 KB` Drop-In Plugin: [`woocommerce/siteready-eu-compliance/`](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp/tree/main/woocommerce/siteready-eu-compliance)
+  - Trilingual Engineering Guides: [`guides/en/README.md`](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp/blob/main/guides/en/README.md) · [`guides/de/README.md`](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp/blob/main/guides/de/README.md) · [`guides/zh/README.md`](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp/blob/main/guides/zh/README.md)
 
 ---
 

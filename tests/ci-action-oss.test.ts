@@ -102,4 +102,143 @@ describe("SiteReady AI <2s GitHub Marketplace Action", () => {
     expect(bomBad?.valid).toBe(false);
     expect(bomBad?.summaryRatio).toBe("0/1");
   });
+
+  it("renders the live SVG compliance badge visually above the summary table and keeps copyable README snippet", async () => {
+    const res = await runSiteReadyCliAudit(
+      {
+        url: "https://voltbike.example",
+        htmlFile: path.resolve("tools/ci-action/smoke-fixture.html"),
+      },
+      { lookupFn: PUBLIC_DNS }
+    );
+    const lines = res.summaryMarkdown.split("\n");
+    const visualBadgeIdx = lines.findIndex((line) => line.trim() === res.outputs.badge_markdown);
+    const tableIdx = lines.findIndex((line) => line.startsWith("| Signal | Result | Detail |"));
+    expect(visualBadgeIdx).toBeGreaterThan(-1);
+    expect(tableIdx).toBeGreaterThan(visualBadgeIdx);
+    expect(res.summaryMarkdown).toContain(`README Badge: \`${res.outputs.badge_markdown}\``);
+  });
+
+  it("ships valid skills/eu-battery-dpp-2027/SKILL.md frontmatter and statutory guardrails", () => {
+    const raw = fs.readFileSync(path.resolve("skills/eu-battery-dpp-2027/SKILL.md"), "utf8");
+    expect(raw.startsWith("---\n")).toBe(true);
+    const frontmatterEnd = raw.indexOf("\n---\n", 4);
+    expect(frontmatterEnd).toBeGreaterThan(4);
+    const frontmatter = raw.slice(4, frontmatterEnd);
+    expect(frontmatter).toMatch(/^name:\s*eu-battery-dpp-2027$/m);
+    expect(frontmatter).toMatch(/^license:\s*MIT$/m);
+    expect(frontmatter).toMatch(/^description:\s*".+"/m);
+    expect(raw).toContain("2027-02-18");
+    expect(raw).toContain("2027-01-18");
+    expect(raw).toContain("LMT_EBIKE");
+    expect(raw).toContain("0 0 0 1 setcmykcolor");
+    expect(raw).toContain("eu-battery-dpp check-csv");
+    expect(raw).toContain("https://siteready.agiscorecard.com/api/public/audit-json");
+    expect(raw).toContain("https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp");
+  });
+
+  it("ships two validated n8n JSON workflow templates with live endpoints and zero hardcoded secrets", () => {
+    const templates = [
+      {
+        relPath: "templates/n8n/competitor-llms-wcag-drift-monitor.json",
+        requiredUrl: "https://siteready.agiscorecard.com/api/public/audit-json",
+      },
+      {
+        relPath: "templates/n8n/eu-battery-dpp-bom-validator.json",
+        requiredUrl:
+          "https://raw.githubusercontent.com/f-tiger/siteready-ai/main/benchmarks/eu-battery-dpp-2027-02-18-annex-xiii-readiness.json",
+      },
+    ];
+    for (const tpl of templates) {
+      const raw = fs.readFileSync(path.resolve(tpl.relPath), "utf8");
+      const parsed = JSON.parse(raw) as {
+        name?: string;
+        nodes?: unknown[];
+        connections?: Record<string, unknown>;
+        active?: boolean;
+      };
+      expect(typeof parsed.name).toBe("string");
+      expect(Array.isArray(parsed.nodes) && parsed.nodes.length >= 4).toBe(true);
+      expect(typeof parsed.connections).toBe("object");
+      expect(parsed.active).toBe(false);
+      expect(raw).toContain(tpl.requiredUrl);
+      expect(raw).toContain("$env.SLACK_WEBHOOK_URL");
+      expect(raw).not.toMatch(/hooks\.slack\.com\/services\/T[A-Z0-9]+/i);
+      expect(raw).not.toMatch(/Bearer\s+[A-Za-z0-9_\-.]{16,}/);
+    }
+  });
+
+  it("ships safe workflow_dispatch example-pr-gate.yml with smoke fixture and guarded SARIF upload", () => {
+    const raw = fs.readFileSync(path.resolve(".github/workflows/example-pr-gate.yml"), "utf8");
+    expect(raw).toContain("workflow_dispatch:");
+    expect(raw).not.toMatch(/^\s{2}pull_request:/m);
+    expect(raw).toContain('html_file: "tools/ci-action/smoke-fixture.html"');
+    expect(raw).toContain("pull-requests: write");
+    expect(raw).toContain("security-events: write");
+    expect(raw).toContain("hashFiles('siteready-results.sarif') != ''");
+    expect(raw).toContain("steps.siteready.outputs.badge_markdown");
+  });
+
+  it("executes sr-drift-evaluate across all incoming multi-domain audit items without dropping competitors 2..N", () => {
+    const wf = JSON.parse(
+      fs.readFileSync(
+        path.resolve("templates/n8n/competitor-llms-wcag-drift-monitor.json"),
+        "utf8"
+      )
+    ) as {
+      nodes: Array<{ id?: string; parameters?: { jsCode?: string } }>;
+    };
+    const evalNode = wf.nodes.find((n) => n.id === "sr-drift-evaluate");
+    expect(evalNode?.parameters?.jsCode).toBeTruthy();
+
+    const mockItems = [
+      {
+        json: {
+          ok: true,
+          domain: "siteready.agiscorecard.com",
+          wcag: { passedChecks: 6, totalChecks: 6, issueCounts: { errors: 0, warnings: 0 } },
+          llms_txt: { specVersion: "2.1-nov-2026", linkCount: 16 },
+          canonical_report_url: "https://siteready.agiscorecard.com/check/siteready.agiscorecard.com",
+          badge_svg_url: "https://siteready.agiscorecard.com/api/scorecard/badge/siteready.agiscorecard.com",
+        },
+      },
+      {
+        json: {
+          ok: true,
+          domain: "astro.build",
+          wcag: { passedChecks: 4, totalChecks: 6, issueCounts: { errors: 2, warnings: 1 } },
+          llms_txt: { specVersion: "2.1-nov-2026", linkCount: 0 },
+        },
+      },
+      {
+        json: {
+          ok: true,
+          domain: "vite.dev",
+          wcag: { passedChecks: 5, totalChecks: 6, issueCounts: { errors: 1, warnings: 0 } },
+          llms_txt: { specVersion: "2.1-nov-2026", linkCount: 9 },
+        },
+      },
+    ];
+
+    const runCode = new Function("$input", String(evalNode!.parameters!.jsCode)) as (input: {
+      all: () => typeof mockItems;
+      first: () => (typeof mockItems)[number];
+    }) => Array<{ json: { domain: string; driftDetected: boolean; wcagErrors: number; text: string } }>;
+
+    const evaluated = runCode({
+      all: () => mockItems,
+      first: () => mockItems[0]!,
+    });
+
+    expect(evaluated).toHaveLength(3);
+    expect(evaluated.map((item) => item.json.domain)).toEqual([
+      "siteready.agiscorecard.com",
+      "astro.build",
+      "vite.dev",
+    ]);
+    expect(evaluated.map((item) => item.json.driftDetected)).toEqual([false, true, true]);
+    expect(evaluated[1]?.json.text).toContain("astro.build");
+    expect(evaluated[2]?.json.text).toContain("vite.dev");
+  });
 });
+
