@@ -1,6 +1,6 @@
 # `@siteready/mcp-server`
 
-100% stateless MIT **Model Context Protocol (MCP)** server (`io.github.f-tiger/siteready-ai@1.1.4`) powered by `@siteready/core-audit`.
+100% stateless MIT **Model Context Protocol (MCP)** server (`io.github.f-tiger/siteready-ai@1.3.0`) powered by `@siteready/core-audit`.
 
 ## 1. Zero-Install Remote MCP (Official MCP Registry — Recommended)
 
@@ -21,7 +21,7 @@ claude mcp add --transport http siteready https://siteready.agiscorecard.com/api
 
 ## 2. One-Click Desktop Extension (`.mcpb`)
 
-Download [`siteready-mcp-1.1.4.mcpb`](https://github.com/f-tiger/siteready-ai/releases/download/v1.1.4/siteready-mcp-1.1.4.mcpb) from [GitHub Releases](https://github.com/f-tiger/siteready-ai/releases/tag/v1.1.4) and double-click to install in Claude Desktop or compatible MCPB hosts.
+Download [`siteready-mcp-1.3.0.mcpb`](https://github.com/f-tiger/siteready-ai/releases/download/v1.3.0/siteready-mcp-1.3.0.mcpb) from [GitHub Releases](https://github.com/f-tiger/siteready-ai/releases/tag/v1.3.0) and double-click to install in Claude Desktop or compatible MCPB hosts.
 
 ## 3. Local Stdio from GitHub Source (Optional)
 

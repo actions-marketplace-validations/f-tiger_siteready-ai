@@ -10,7 +10,7 @@ const repoRoot = path.resolve(__dirname, "..");
 const pkg = JSON.parse(
   fs.readFileSync(path.join(repoRoot, "packages/mcp-server/package.json"), "utf8")
 );
-const version = pkg.version || "1.1.3";
+const version = pkg.version || "1.3.0";
 const outDir = path.join(repoRoot, "dist/mcpb");
 const serverOutFile = path.join(outDir, "server.cjs");
 const mcpbOutFile = path.join(outDir, `siteready-mcp-${version}.mcpb`);

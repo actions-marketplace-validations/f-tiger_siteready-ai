@@ -3,6 +3,7 @@ import {
   MAX_HTML_BYTES,
   UrlGuardError,
   guardedFetchHtml,
+  guardedFetchOptionalResource,
   isBlockedIp,
   validateOutboundUrl,
 } from "../src/url-guard.js";
@@ -43,8 +44,12 @@ describe("url-guard SSRF & resource protection", () => {
       "http://0.0.0.0",
       "http://[::1]/",
       "http://[::ffff:127.0.0.1]/",
+      "http://[::ffff:0:127.0.0.1]/",
+      "http://[100::1]/",
       "http://[fc00::1]/",
       "http://[fe80::1]/",
+      "http://[fec0::1]/",
+      "https://sub.localhost.localdomain/",
     ];
 
     for (const url of blockedUrls) {
@@ -74,6 +79,10 @@ describe("url-guard SSRF & resource protection", () => {
     expect(isBlockedIp("::7f00:1")).toBe(true);
     expect(isBlockedIp("::ffff:169.254.169.254")).toBe(true);
     expect(isBlockedIp("::ffff:7f00:1")).toBe(true);
+    expect(isBlockedIp("::ffff:0:127.0.0.1")).toBe(true);
+    expect(isBlockedIp("::ffff:0:7f00:1")).toBe(true);
+    expect(isBlockedIp("100::1")).toBe(true);
+    expect(isBlockedIp("fec0::1")).toBe(true);
     expect(isBlockedIp("64:ff9b::127.0.0.1")).toBe(true);
     expect(isBlockedIp("64:ff9b::169.254.169.254")).toBe(true);
     expect(isBlockedIp("64:ff9b::93.184.216.34")).toBe(false);
@@ -212,5 +221,46 @@ describe("url-guard SSRF & resource protection", () => {
         lookupFn: publicDnsLookup,
       })
     ).rejects.toBeInstanceOf(UrlGuardError);
+  });
+
+  it("handles malformed 302 Location headers cleanly without throwing raw TypeError", async () => {
+    const malformedRedirectFetch: typeof fetch = async () =>
+      new Response(null, {
+        status: 302,
+        headers: { location: "http://[::1" },
+      });
+
+    await expect(
+      guardedFetchHtml("https://example.com/start", undefined, {
+        fetchFn: malformedRedirectFetch,
+        lookupFn: publicDnsLookup,
+      })
+    ).rejects.toSatisfy(
+      (err: unknown) => err instanceof UrlGuardError && err.code === "INVALID_URL"
+    );
+
+    const optRes = await guardedFetchOptionalResource("https://example.com/robots.txt", undefined, {
+      fetchFn: malformedRedirectFetch,
+      lookupFn: publicDnsLookup,
+    });
+    expect(optRes.ok).toBe(false);
+    expect(optRes.status).toBe(302);
+    expect(optRes.errorCode).toBe("FETCH_ERROR");
+
+    // Valid-syntax SSRF redirects in guardedFetchOptionalResource MUST still throw UrlGuardError
+    const ssrfRedirectFetch: typeof fetch = async () =>
+      new Response(null, {
+        status: 302,
+        headers: { location: "http://169.254.169.254/latest/meta-data/" },
+      });
+
+    await expect(
+      guardedFetchOptionalResource("https://example.com/robots.txt", undefined, {
+        fetchFn: ssrfRedirectFetch,
+        lookupFn: publicDnsLookup,
+      })
+    ).rejects.toSatisfy(
+      (err: unknown) => err instanceof UrlGuardError && err.code === "BLOCKED_HOST"
+    );
   });
 });

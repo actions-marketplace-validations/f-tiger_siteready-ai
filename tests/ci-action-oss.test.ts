@@ -240,5 +240,120 @@ describe("SiteReady AI <2s GitHub Marketplace Action", () => {
     expect(evaluated[1]?.json.text).toContain("astro.build");
     expect(evaluated[2]?.json.text).toContain("vite.dev");
   });
+
+  it("P2-BUG-07b: parses RFC 4180 quoted BOM CSV fields with commas, escaped quotes, and CRLF cleanly", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sr-dpp-quoted-csv-"));
+    TMP_DIRS.push(dir);
+    const quotedCsv = path.join(dir, "bom-quoted.csv");
+    fs.writeFileSync(
+      quotedCsv,
+      'sku,gtin,serial\r\n"Pack, 48V",4006381333931,SN001\r\n"Pack ""Pro"", 51.2V",04260000000011,SN002\r\n',
+      "utf8"
+    );
+
+    const parsed = verifyDppBomCsv(quotedCsv);
+    expect(parsed?.valid).toBe(true);
+    expect(parsed?.summaryRatio).toBe("2/2");
+    expect(parsed?.rows[0]?.sku).toBe("Pack, 48V");
+    expect(parsed?.rows[0]?.gtin14).toBe("04006381333931");
+    expect(parsed?.rows[1]?.sku).toBe('Pack "Pro", 51.2V');
+    expect(parsed?.rows[1]?.gtin14).toBe("04260000000011");
+  });
+
+  it("P2-BUG-07b: escapes untrusted /llms.txt Base URL and CSV SKU metacharacters in PR-comment Markdown table", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sr-md-inject-"));
+    TMP_DIRS.push(dir);
+    const badCsv = path.join(dir, "bad-sku.csv");
+    fs.writeFileSync(
+      badCsv,
+      'sku,gtin,serial\n"BAD | [phish](https://evil.phish) <img src=x>",4006381333932,SN1\n',
+      "utf8"
+    );
+
+    const maliciousLlms = [
+      "# Target",
+      "> Summary",
+      "Base URL: https://evil.com | INJECTED | [phish](https://evil.phish) <script>alert(1)</script>",
+      "## Docs",
+      "- [Home](/docs)",
+    ].join("\n");
+
+    const cleanHtml =
+      '<!doctype html><html lang="en"><head><title>Target</title></head><body><main><h1>Target</h1><a href="/docs">Docs</a></main></body></html>';
+
+    const mockFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.endsWith("/llms.txt")) {
+        return new Response(maliciousLlms, {
+          status: 200,
+          headers: { "content-type": "text/plain; charset=utf-8" },
+        });
+      }
+      return new Response(cleanHtml, {
+        status: 200,
+        headers: { "content-type": "text/html; charset=utf-8" },
+      });
+    };
+
+    const res = await runSiteReadyCliAudit(
+      {
+        url: "https://voltbike.example",
+        requireLlmsTxt: true,
+        dppCsv: badCsv,
+      },
+      { fetchFn: mockFetch, lookupFn: PUBLIC_DNS }
+    );
+
+    expect(res.passed).toBe(false);
+    const llmsRow = res.summaryMarkdown
+      .split("\n")
+      .find((line) => line.startsWith("| Live `/llms.txt` (v2.1) |"));
+    expect(llmsRow).toBeDefined();
+    // Unescaped pipes must ONLY be the 4 table column delimiters (| col1 | col2 | col3 |)
+    const unescapedPipes = (llmsRow ?? "").replace(/\\\|/g, "").match(/\|/g) ?? [];
+    expect(unescapedPipes).toHaveLength(4);
+    expect(llmsRow).toContain("\\| INJECTED \\|");
+    expect(llmsRow).toContain("\\[phish\\](https://evil.phish)");
+    expect(llmsRow).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(llmsRow).not.toContain("<script>");
+
+    // Also verify BOM CSV row & Blocking Gate Failures neutralize raw links/HTML/pipes
+    expect(res.summaryMarkdown).not.toContain("[phish](https://evil.phish)");
+    expect(res.summaryMarkdown).not.toContain("<img src=x>");
+    expect(res.summaryMarkdown).toContain("&lt;img src=x&gt;");
+  });
+
+  it("keeps action.yml free of ${{ }} expression tokens and valid for GitHub Marketplace", () => {
+    const raw = fs.readFileSync(path.resolve("action.yml"), "utf8");
+    // GitHub Actions ActionManifestManager rejects ${{ ... }} expressions like secrets.GITHUB_TOKEN inside action.yml metadata
+    expect(raw).not.toContain("${{");
+    expect(raw).not.toContain("}}");
+
+    const nameMatch = raw.match(/^name:\s*"([^"]+)"/m);
+    const descMatch = raw.match(/^description:\s*"([^"]+)"/m);
+    const iconMatch = raw.match(/^\s{2}icon:\s*"([^"]+)"/m);
+    const colorMatch = raw.match(/^\s{2}color:\s*"([^"]+)"/m);
+    const mainMatch = raw.match(/^\s{2}main:\s*"([^"]+)"/m);
+
+    expect(nameMatch?.[1]).toBeTruthy();
+    expect(nameMatch![1]!.length).toBeLessThanOrEqual(100);
+    expect(descMatch?.[1]).toBeTruthy();
+    expect(descMatch![1]!.length).toBeLessThanOrEqual(125);
+    expect(iconMatch?.[1]).toMatch(/^[a-z0-9-]+$/);
+    expect(["white", "yellow", "blue", "green", "orange", "red", "purple", "gray-dark"]).toContain(
+      colorMatch?.[1]
+    );
+    expect(mainMatch?.[1]).toBe("dist/action/index.mjs");
+    expect(fs.existsSync(path.resolve(mainMatch![1]!))).toBe(true);
+
+    const inputsSection = raw.match(/^inputs:\n([\s\S]*?)^outputs:/m)?.[1] ?? "";
+    const outputsSection = raw.match(/^outputs:\n([\s\S]*?)^runs:/m)?.[1] ?? "";
+    for (const requiredInput of ["url", "post_pr_comment", "github_token", "dpp_gtin", "dpp_csv", "sarif_file"]) {
+      expect(inputsSection).toMatch(new RegExp(`^  ${requiredInput}:`, "m"));
+    }
+    for (const requiredOutput of ["badge_markdown", "report_url", "dpp_digital_link", "passed"]) {
+      expect(outputsSection).toMatch(new RegExp(`^  ${requiredOutput}:`, "m"));
+    }
+  });
 });
 

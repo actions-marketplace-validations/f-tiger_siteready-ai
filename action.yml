@@ -50,7 +50,7 @@ inputs:
     required: false
     default: ""
   github_token:
-    description: "GitHub token used when post_pr_comment=true (pass ${{ secrets.GITHUB_TOKEN }} with pull-requests: write)"
+    description: "GitHub token used when post_pr_comment=true (pass the workflow GITHUB_TOKEN secret with pull-requests: write)"
     required: false
     default: ""
 
