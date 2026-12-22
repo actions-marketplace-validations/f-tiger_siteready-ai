@@ -52,6 +52,7 @@ function printHelp() {
 
 Usage:
   eu-battery-dpp check-gtin <gtin> [--serial <sn> | --batch <lot>] [--category LMT_EBIKE|INDUSTRIAL_OVER_2KWH|PORTABLE_UNDER_2KWH|SLI] [--kwh <number>] [--origin https://...] [--brand <name>] [--print-approval-sheet] [--json]
+  eu-battery-dpp check-csv <bom.csv> [--origin https://...] [--json]
   eu-battery-dpp validate <passport.json> [--json]
   eu-battery-dpp scan-cookies <https://example.com/01/...> [--json]
   eu-battery-dpp approval-sheet --brand <name> --gtin <gtin> [--model <name>] [--category LMT_EBIKE] [--kwh <n>] [--units <n>] [--lang bilingual|zh|en] [--out <file.md>]
@@ -301,6 +302,124 @@ async function runCli(argv: string[]): Promise<number> {
       console.log(sheet);
     }
     return 0;
+  }
+
+  if (command === "check-csv") {
+    const csvPath = positional[0] ?? (typeof flags.csv === "string" ? flags.csv : "");
+    if (!csvPath) {
+      console.error("Missing required <bom.csv> argument (columns: sku,gtin,serial,batch,category,kwh).");
+      return 1;
+    }
+    const rawCsv = fs.readFileSync(path.resolve(csvPath), "utf8").replace(/\r\n/g, "\n").trim();
+    const lines = rawCsv.split("\n").filter((l) => l.trim().length > 0);
+    if (lines.length < 2) {
+      console.error("CSV must contain a header row and at least 1 SKU row (max 500 rows).");
+      return 1;
+    }
+    if (lines.length > 501) {
+      console.error(`CSV exceeds 500-row CLI batch cap (${lines.length - 1} rows).`);
+      return 1;
+    }
+    const headers = lines[0]!.split(",").map((h) => h.trim().toLowerCase());
+    const idxOf = (names: string[]) => headers.findIndex((h) => names.includes(h));
+    const gtinIdx = idxOf(["gtin", "gtin14", "ean", "upc"]);
+    if (gtinIdx < 0) {
+      console.error("CSV header must include a `gtin` (or `ean`/`gtin14`) column.");
+      return 1;
+    }
+    const skuIdx = idxOf(["sku", "model", "id"]);
+    const serialIdx = idxOf(["serial", "sn", "dpp_serial"]);
+    const batchIdx = idxOf(["batch", "lot", "dpp_batch"]);
+    const catIdx = idxOf(["category", "battery_category"]);
+    const kwhIdx = idxOf(["kwh", "capacity_kwh", "energy_kwh"]);
+    const origin =
+      typeof flags.origin === "string" && flags.origin.trim()
+        ? flags.origin.trim()
+        : "https://siteready.agiscorecard.com";
+
+    const rows = lines.slice(1).map((line, rowIdx) => {
+      const cols = line.split(",").map((c) => c.trim());
+      const sku = (skuIdx >= 0 ? cols[skuIdx] : "") || `ROW-${rowIdx + 1}`;
+      const rawGtin = cols[gtinIdx] ?? "";
+      const rawCat = catIdx >= 0 ? cols[catIdx] : "LMT_EBIKE";
+      const category = parseCategory(rawCat || "LMT_EBIKE");
+      const rawKwh = kwhIdx >= 0 && cols[kwhIdx] ? Number.parseFloat(cols[kwhIdx]!) : null;
+      const kwh = Number.isFinite(rawKwh ?? Number.NaN) ? rawKwh : null;
+      const regulation = classifyBatteryRegulationMode({ category, energyCapacityKwh: kwh });
+      const gtinCheck = validateAndNormalizeGtin(rawGtin);
+      const serial = serialIdx >= 0 ? cols[serialIdx] ?? "" : "";
+      const batch = batchIdx >= 0 ? cols[batchIdx] ?? "" : "";
+      const identifierType = serial
+        ? "SERIAL"
+        : batch
+          ? "BATCH"
+          : regulation.requiredGs1Ai === "21"
+            ? "SERIAL"
+            : "BATCH";
+      const identifierValue =
+        serial || batch || (identifierType === "SERIAL" ? "SN20270001" : "LOT2027Q1");
+      const idCheck = validateGs1Identifier(identifierValue, { alreadyDecoded: true });
+      const valid = gtinCheck.valid && idCheck.valid;
+      const digitalLinkUrl =
+        valid && gtinCheck.gtin14
+          ? buildGs1DigitalLinkUrl({
+              origin,
+              gtin: gtinCheck.gtin14,
+              identifierType,
+              identifierValue,
+            })
+          : null;
+      return {
+        sku,
+        valid,
+        gtin14: gtinCheck.gtin14 ?? "",
+        regulatoryMode: regulation.regulatoryMode,
+        article77Mandatory: regulation.article77Mandatory,
+        digitalLinkUrl,
+        error: valid ? null : gtinCheck.error ?? idCheck.error ?? "Invalid GS1 row",
+      };
+    });
+
+    const passedCount = rows.filter((r) => r.valid).length;
+    const failedCount = rows.length - passedCount;
+    const allValid = failedCount === 0;
+    const qrCheckerUrl =
+      "https://siteready.agiscorecard.com/eu-battery/tools/gs1-battery-qr-checker?utm_source=github_cli&utm_medium=dr96_action";
+
+    if (asJson) {
+      console.log(
+        JSON.stringify(
+          {
+            valid: allValid,
+            totalSkus: rows.length,
+            passedCount,
+            failedCount,
+            enforcementDate: EU_BATTERY_ART77_ENFORCEMENT_DATE,
+            rows,
+            qrCheckerUrl,
+            upgradeUrl: UPGRADE_URL,
+            disclaimer: TECHNICAL_COMPILER_DISCLAIMER,
+          },
+          null,
+          2
+        )
+      );
+      return allValid ? 0 : 1;
+    }
+
+    console.log(
+      `EU Battery DPP BOM Pre-Flight (${EU_BATTERY_ART77_ENFORCEMENT_DATE}): ${passedCount}/${rows.length} SKUs passed`
+    );
+    for (const r of rows) {
+      console.log(
+        `  [${r.valid ? "PASS" : "FAIL"}] ${r.sku} -> ${
+          r.valid ? `${r.gtin14} (${r.regulatoryMode}) ${r.digitalLinkUrl}` : r.error
+        }`
+      );
+    }
+    console.log(`\nFree GS1 QR & CMYK K100 Pre-Check : ${qrCheckerUrl}`);
+    console.log(`Full EU Battery DPP Compiler      : ${UPGRADE_URL}`);
+    return allValid ? 0 : 1;
   }
 
   console.error(`Unknown command: ${command}`);

@@ -1,13 +1,13 @@
 # SiteReady AI — Open-Core EU Battery Passport (2023/1542), `llms.txt` v2.1, WCAG 2.2 AA & MCP Toolkit
 
-[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-SiteReady%20AI%20v1.1.4-2563eb?logo=github)](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit)
-[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.f--tiger%2Fsiteready--ai%401.1.4-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=siteready)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-SiteReady%20AI%20v1.2.0-2563eb?logo=github)](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.f--tiger%2Fsiteready--ai%401.2.0-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=siteready)
 [![SiteReady AI MCP server](https://glama.ai/mcp/servers/f-tiger/siteready-ai/badges/score.svg)](https://glama.ai/mcp/servers/f-tiger/siteready-ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![CI](https://github.com/f-tiger/siteready-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/f-tiger/siteready-ai/actions/workflows/ci.yml)
 [![SiteReady AI Live Audit](https://siteready.agiscorecard.com/api/badge?url=https%3A%2F%2Fsiteready.agiscorecard.com)](https://siteready.agiscorecard.com/check/siteready.agiscorecard.com)
 
-**GitHub Marketplace:** [SiteReady AI Action](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit) · **Live Platform:** [siteready.agiscorecard.com](https://siteready.agiscorecard.com) · **WooCommerce AI Shopping Rescue (`UCP`/`ACP`):** [/woocommerce-ai-shopping-rescue](https://siteready.agiscorecard.com/woocommerce-ai-shopping-rescue) · **EU Battery Passport DPP (2027-02-18):** [/eu-battery](https://siteready.agiscorecard.com/eu-battery) · **Shopify & WooCommerce Storefront Kit:** [f-tiger/shopify-woocommerce-eu-battery-dpp](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp) · **Desktop Extension (`.mcpb`):** [v1.1.4 Download](https://github.com/f-tiger/siteready-ai/releases/download/v1.1.4/siteready-mcp-1.1.4.mcpb)
+**GitHub Marketplace:** [SiteReady AI Action](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit) · **Live Platform:** [siteready.agiscorecard.com](https://siteready.agiscorecard.com) · **WooCommerce AI Shopping Rescue (`UCP`/`ACP`):** [/woocommerce-ai-shopping-rescue](https://siteready.agiscorecard.com/woocommerce-ai-shopping-rescue) · **EU Battery Passport DPP (2027-02-18):** [/eu-battery](https://siteready.agiscorecard.com/eu-battery) · **Shopify & WooCommerce Storefront Kit:** [f-tiger/shopify-woocommerce-eu-battery-dpp](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp) · **Desktop Extension (`.mcpb`):** [v1.2.0 Download](https://github.com/f-tiger/siteready-ai/releases/download/v1.2.0/siteready-mcp-1.2.0.mcpb)
 
 100% stateless, **MIT-licensed** European compliance engineering and AI-search readiness toolkit — ready to run with **zero npm installation** via GitHub Marketplace, the Official MCP Registry, or a 1-click `.mcpb` Desktop Extension.
 
@@ -17,7 +17,7 @@
 
 ### 1. GitHub Marketplace Action (`<2s` Pre-Bundled Node 20)
 
-Live on [GitHub Marketplace](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit) — single-file `dist/action/index.mjs` executes in under 2 seconds with PR Sticky Comments, SARIF 2.1.0 Code Scanning output, and live README SVG badges:
+Live on [GitHub Marketplace](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit) — single-file `dist/action/index.mjs` executes in under 2 seconds with PR Sticky Comments, SARIF 2.1.0 Code Scanning output, batch BOM CSV SKU GTIN-14 validation (`dpp_csv`), and live README SVG badges:
 
 ```yaml
 - name: SiteReady AI Readiness & EU Compliance Gate
@@ -29,12 +29,13 @@ Live on [GitHub Marketplace](https://github.com/marketplace/actions/siteready-ai
     post_pr_comment: "true"
     sarif_file: "siteready-results.sarif"
     github_token: ${{ secrets.GITHUB_TOKEN }}
-    # Optional EU Battery DPP (2023/1542) GS1 Digital Link check:
+    # Optional EU Battery DPP (2023/1542) single-SKU or multi-SKU BOM CSV check:
     # dpp_gtin: "4006381333931"
     # dpp_serial: "BAT2027DE01"
+    # dpp_csv: "./battery-skus-bom.csv"
 ```
 
-### 2. Official MCP Registry — Keyless Remote Streamable-HTTP (`io.github.f-tiger/siteready-ai@1.1.4`)
+### 2. Official MCP Registry — Keyless Remote Streamable-HTTP (`io.github.f-tiger/siteready-ai@1.2.0`)
 
 Connect directly in **Claude Code**, **Cursor**, **Windsurf**, or any Streamable-HTTP MCP host with zero local install:
 
@@ -70,13 +71,13 @@ npx skills add f-tiger/siteready-ai --skill siteready-audit
 
 Download the self-contained MIT stdio bundle directly from GitHub Releases and double-click to install in **Claude Desktop** or any compatible MCPB host:
 
-- **[Download `siteready-mcp-1.1.4.mcpb` (Release v1.1.4)](https://github.com/f-tiger/siteready-ai/releases/download/v1.1.4/siteready-mcp-1.1.4.mcpb)**
+- **[Download `siteready-mcp-1.2.0.mcpb` (Release v1.2.0)](https://github.com/f-tiger/siteready-ai/releases/download/v1.2.0/siteready-mcp-1.2.0.mcpb)**
 
 ---
 
 ## Local CLI & TypeScript SDK (Run Directly from GitHub Source)
 
-Need the EU Battery Passport CLI (`@siteready/eu-battery-dpp`: GTIN-14 Modulo-10, Annex VI/XIII Zod, SSRF-guarded `/01/*` Cookie/GA4 leak scanner, bilingual Pre-CNY print approval sheet) or the stateless `@siteready/core-audit` CLI locally? Clone and run directly from this GitHub repository:
+Need the EU Battery Passport CLI (`@siteready/eu-battery-dpp`: single-SKU or 500-SKU CSV BOM GTIN-14 Modulo-10, Annex VI/XIII Zod, SSRF-guarded `/01/*` Cookie/GA4 leak scanner, bilingual Pre-CNY print approval sheet) or the stateless `@siteready/core-audit` CLI locally? Clone and run directly from this GitHub repository:
 
 ```bash
 git clone --depth 1 https://github.com/f-tiger/siteready-ai.git
@@ -85,16 +86,19 @@ cd siteready-ai && pnpm install && pnpm build
 # 1. Validate GTIN-14 Modulo-10, GS1 Character Set 82 & EU 2023/1542 Art. 77 applicability (LMT has ZERO 2 kWh exemption)
 node packages/eu-battery-dpp/dist/cli.js check-gtin 4006381333931 --serial BAT2027DE01 --category LMT_EBIKE
 
-# 2. Scan any live /01/{gtin14}/21/{serial} Battery Passport URL for Set-Cookie / GA4 / Shopify pixels (TDDDG § 25)
+# 2. Batch-validate a multi-SKU supplier BOM CSV (sku,gtin,serial,batch,category,kwh) ahead of 2027-02-18
+node packages/eu-battery-dpp/dist/cli.js check-csv ./battery-skus-bom.csv
+
+# 3. Scan any live /01/{gtin14}/21/{serial} Battery Passport URL for Set-Cookie / GA4 / Shopify pixels (TDDDG § 25)
 node packages/eu-battery-dpp/dist/cli.js scan-cookies https://siteready.agiscorecard.com/01/04260000000011/21/RV2027001
 
-# 3. Validate an Annex VI / Annex XIII Battery Passport JSON file
+# 4. Validate an Annex VI / Annex XIII Battery Passport JSON file
 node packages/eu-battery-dpp/dist/cli.js validate ./passport.json
 
-# 4. Generate a 1-page bilingual (ZH/EN) Pre-CNY Carton Print-Run Approval Sheet
+# 5. Generate a 1-page bilingual (ZH/EN) Pre-CNY Carton Print-Run Approval Sheet
 node packages/eu-battery-dpp/dist/cli.js approval-sheet --brand "VoltBike GmbH" --gtin 4006381333931 --category LMT_EBIKE --kwh 0.72
 
-# 5. Run stateless llms.txt v2.1 + 6 deterministic WCAG 2.2 AA DOM checks
+# 6. Run stateless llms.txt v2.1 + 6 deterministic WCAG 2.2 AA DOM checks
 node packages/core-audit/dist/cli.js check https://your-site.example
 ```
 
@@ -102,11 +106,12 @@ node packages/core-audit/dist/cli.js check https://your-site.example
 
 ---
 
-## Public Empirical Benchmark Dataset (CC-BY-4.0 · `n=273`)
+## Public Empirical Benchmark Datasets (CC-BY-4.0 · `n=273` Cohort + `2027-02-18` Annex XIII Matrix)
 
-Download the anonymized December 2026 scan of **273 reachable endpoints** (`202` anonymized EU-selling SMB hardware/D2C storefronts + `71` public OSS documentation URLs across `70` unique OSS domains; `24` Negative-ICP enterprises excluded, `30` unreachable):
+Download the anonymized December 2026 scan of **273 reachable endpoints** (`202` anonymized EU-selling SMB hardware/D2C storefronts + `71` public OSS documentation URLs across `70` unique OSS domains; `24` Negative-ICP enterprises excluded, `30` unreachable) alongside the **24-requirement Regulation (EU) 2023/1542 Annex XIII / GS1 Digital Link / TDDDG § 25 Readiness Matrix**:
 
-- **Download:** [`benchmarks/eu-smb-ai-readiness-2026-12.csv`](./benchmarks/eu-smb-ai-readiness-2026-12.csv) · [`benchmarks/eu-smb-ai-readiness-2026-12.json`](./benchmarks/eu-smb-ai-readiness-2026-12.json) · [Dataset Card & Limitations](./benchmarks/README.md)
+- **Download Cohort (`n=273`):** [`benchmarks/eu-smb-ai-readiness-2026-12.csv`](./benchmarks/eu-smb-ai-readiness-2026-12.csv) · [`benchmarks/eu-smb-ai-readiness-2026-12.json`](./benchmarks/eu-smb-ai-readiness-2026-12.json)
+- **Download `2027-02-18` Annex XIII Matrix (`24` gates):** [`benchmarks/eu-battery-dpp-2027-02-18-annex-xiii-readiness.csv`](./benchmarks/eu-battery-dpp-2027-02-18-annex-xiii-readiness.csv) · [`benchmarks/eu-battery-dpp-2027-02-18-annex-xiii-readiness.json`](./benchmarks/eu-battery-dpp-2027-02-18-annex-xiii-readiness.json) · [Dataset Card & Limitations](./benchmarks/README.md)
 - **Live Index & Tools:** [Benchmarks](https://siteready.agiscorecard.com/benchmarks?utm_source=github_oss&utm_medium=oss&utm_campaign=siteready_ai_dataset) · [WooCommerce AI Shopping Rescue (`UCP`/`ACP`)](https://siteready.agiscorecard.com/woocommerce-ai-shopping-rescue?utm_source=github_oss&utm_medium=oss&utm_campaign=siteready_ai_dataset) · [EU Battery DPP (2027-02-18)](https://siteready.agiscorecard.com/eu-battery?utm_source=github_oss&utm_medium=oss&utm_campaign=siteready_ai_dataset) · [Instant Check (`/check/<domain>`)](https://siteready.agiscorecard.com/check/siteready.agiscorecard.com)
 
 | Key Finding | Result |

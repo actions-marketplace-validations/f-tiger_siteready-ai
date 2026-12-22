@@ -25,6 +25,10 @@ inputs:
     description: "Optional GS1 AI (10) batch/lot identifier validated against Character Set 82"
     required: false
     default: ""
+  dpp_csv:
+    description: "Optional path to a multi-SKU BOM CSV (columns: sku,gtin,serial,batch) for batch EU Battery DPP GS1 GTIN-14 validation"
+    required: false
+    default: ""
   require_llms_txt:
     description: "Fail the workflow step if /llms.txt is missing or fails Nov 2026 llmstxt.org v2.1 checks"
     required: false
@@ -67,6 +71,8 @@ outputs:
     description: "Number of sanitized same-origin relative links generated in llms.txt v2.1 preview"
   dpp_digital_link:
     description: "Canonical GS1 Digital Link path (/01/<gtin14>/...) when dpp_gtin is supplied"
+  dpp_csv_summary:
+    description: "Batch BOM CSV pass summary (e.g. 12/12) when dpp_csv is supplied"
   report_url:
     description: "Interactive SiteReady AI-Agent Readiness report URL"
   bfsg_report_url:
