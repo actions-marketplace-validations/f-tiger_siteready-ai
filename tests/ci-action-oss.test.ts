@@ -322,5 +322,38 @@ describe("SiteReady AI <2s GitHub Marketplace Action", () => {
     expect(res.summaryMarkdown).not.toContain("<img src=x>");
     expect(res.summaryMarkdown).toContain("&lt;img src=x&gt;");
   });
+
+  it("keeps action.yml free of ${{ }} expression tokens and valid for GitHub Marketplace", () => {
+    const raw = fs.readFileSync(path.resolve("action.yml"), "utf8");
+    // GitHub Actions ActionManifestManager rejects ${{ ... }} expressions like secrets.GITHUB_TOKEN inside action.yml metadata
+    expect(raw).not.toContain("${{");
+    expect(raw).not.toContain("}}");
+
+    const nameMatch = raw.match(/^name:\s*"([^"]+)"/m);
+    const descMatch = raw.match(/^description:\s*"([^"]+)"/m);
+    const iconMatch = raw.match(/^\s{2}icon:\s*"([^"]+)"/m);
+    const colorMatch = raw.match(/^\s{2}color:\s*"([^"]+)"/m);
+    const mainMatch = raw.match(/^\s{2}main:\s*"([^"]+)"/m);
+
+    expect(nameMatch?.[1]).toBeTruthy();
+    expect(nameMatch![1]!.length).toBeLessThanOrEqual(100);
+    expect(descMatch?.[1]).toBeTruthy();
+    expect(descMatch![1]!.length).toBeLessThanOrEqual(125);
+    expect(iconMatch?.[1]).toMatch(/^[a-z0-9-]+$/);
+    expect(["white", "yellow", "blue", "green", "orange", "red", "purple", "gray-dark"]).toContain(
+      colorMatch?.[1]
+    );
+    expect(mainMatch?.[1]).toBe("dist/action/index.mjs");
+    expect(fs.existsSync(path.resolve(mainMatch![1]!))).toBe(true);
+
+    const inputsSection = raw.match(/^inputs:\n([\s\S]*?)^outputs:/m)?.[1] ?? "";
+    const outputsSection = raw.match(/^outputs:\n([\s\S]*?)^runs:/m)?.[1] ?? "";
+    for (const requiredInput of ["url", "post_pr_comment", "github_token", "dpp_gtin", "dpp_csv", "sarif_file"]) {
+      expect(inputsSection).toMatch(new RegExp(`^  ${requiredInput}:`, "m"));
+    }
+    for (const requiredOutput of ["badge_markdown", "report_url", "dpp_digital_link", "passed"]) {
+      expect(outputsSection).toMatch(new RegExp(`^  ${requiredOutput}:`, "m"));
+    }
+  });
 });
 
