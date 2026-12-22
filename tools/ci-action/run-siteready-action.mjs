@@ -474,6 +474,8 @@ export function buildStepSummary(result) {
     PR_STICKY_COMMENT_MARKER,
     `## SiteReady AI — AI-Agent Readiness, WCAG 2.2 AA & EU Compliance (${statusEmoji})`,
     "",
+    links.badgeMarkdown,
+    "",
     `| Signal | Result | Detail |`,
     `|---|---|---|`,
     `| Audited Target | \`${report.url}\` | ${report.htmlByteLength.toLocaleString("en-US")} bytes fetched cleanly |`,
