@@ -1,5 +1,7 @@
 # December 2026 EU SMB & Open-Source Web AI-Readiness, WCAG 2.2 AA & EU Battery DPP Cohort Dataset (`n=273`)
 
+> **Live Diagnostic (Free, No Login):** Test any `.de`, `.at`, `.nl`, or `.eu` Shopify/WooCommerce store for `/01/` GS1 Digital Link DPP routing and BFSG DOM readiness -> **[https://www.siteready-eu.com/](https://www.siteready-eu.com/)**
+
 **License:** [Creative Commons Attribution 4.0 International (CC-BY-4.0)](https://creativecommons.org/licenses/by/4.0/)  
 **Captured (UTC):** `2026-12-20T13:18:56.555Z`  
 **Files:**
@@ -7,6 +9,20 @@
 - [`eu-smb-ai-readiness-2026-12.json`](./eu-smb-ai-readiness-2026-12.json) — Machine-readable summary, platform breakdowns, methodology, sample limitations & all 273 records
 - [`eu-battery-dpp-2027-02-18-annex-xiii-readiness.csv`](./eu-battery-dpp-2027-02-18-annex-xiii-readiness.csv) & [`eu-battery-dpp-2027-02-18-annex-xiii-readiness.json`](./eu-battery-dpp-2027-02-18-annex-xiii-readiness.json) — 24 statutory Regulation (EU) 2023/1542 Annex XIII / Annex VI, GS1 Digital Link (`01`/`21`/`10`), CMYK K100 QR, and TDDDG § 25 zero-cookie gates ahead of the `2027-02-18` mandatory enforcement deadline
 - **Live mirror & interactive index:** https://siteready.agiscorecard.com/benchmarks
+
+---
+
+## Shopify EU Battery Passport QR Code 2027
+
+Across **124 reachable EU Shopify SMB storefronts** in our `n=273` cohort, **0/124 (`0.0%`)** exposed a live GS1 Digital Link `/01/{gtin14}/(21|10)/` Battery Passport endpoint, while **115/124 (`92.7%`)** served only auto-generated Shopify UCP boilerplate on `/llms.txt`. Run a live pre-CNY check at [https://www.siteready-eu.com/](https://www.siteready-eu.com/).
+
+## WooCommerce EU Batterieverordnung 2027 GS1 Digital Link
+
+Across **22 reachable EU WooCommerce storefronts**, only **11/22 (`50.0%`)** exposed any `/llms.txt`, **1/22 (`4.5%`)** passed all 6 deterministic WCAG 2.2 AA DOM checks, and **0/22 (`0.0%`)** served a zero-cookie `/01/` GS1 Digital Link route compliant with Regulation (EU) 2023/1542 & TDDDG § 25. Note: EU Dec 2026 guidance defers carbon-footprint passport display (Row 17) and delays supply-chain due diligence to Aug 2027, so existing specs suffice to lock print-ready CMYK K100 QR codes before the Feb 18, 2027 customs cutoff.
+
+## EN 301 549 BFSG Online-Shop Check
+
+Only **22/202 (`10.9%`)** EU SMB storefronts included a German § 14 BFSG accessibility statement link, and only **11/202 (`5.4%`)** passed all 6 automated DOM checks (`18.25` average errors per store). All 3 storefronts using 3rd-party JS overlay widgets still failed deterministic DOM checks. Check your domain at [https://www.siteready-eu.com/](https://www.siteready-eu.com/).
 
 ---
 
