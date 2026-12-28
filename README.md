@@ -1,7 +1,7 @@
 # SiteReady AI — Open-Core EU Battery Passport (2023/1542), `llms.txt` v2.1, WCAG 2.2 AA & MCP Toolkit
 
-[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-SiteReady%20AI%20v1.3.0-2563eb?logo=github)](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit)
-[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.f--tiger%2Fsiteready--ai%401.3.0-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=siteready)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-SiteReady%20AI%20v1.3.1-2563eb?logo=github)](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.f--tiger%2Fsiteready--ai%401.3.1-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=siteready)
 [![SiteReady AI MCP server](https://glama.ai/mcp/servers/f-tiger/siteready-ai/badges/score.svg)](https://glama.ai/mcp/servers/f-tiger/siteready-ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![CI](https://github.com/f-tiger/siteready-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/f-tiger/siteready-ai/actions/workflows/ci.yml)
@@ -9,7 +9,7 @@
 
 > **Instant 10-Second EU Storefront & AI-Shopping Diagnostic (No Login):** Check your Shopify or WooCommerce store's `/01/` GS1 Digital Link readiness, BFSG / WCAG 2.2 AA DOM signals, and ChatGPT / Google AI crawlability -> **[Run Free Scan on siteready-eu.com](https://siteready-eu.com/?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp)** · **[273-Site EU Benchmark Dataset](https://siteready-eu.com/benchmarks?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp)** · **[Agency & Creator Partners (`/partners`)](https://siteready-eu.com/partners?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp)**
 
-**GitHub Marketplace:** [SiteReady AI Action](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit) · **Source & Releases:** [f-tiger/siteready-ai](https://github.com/f-tiger/siteready-ai) · **Live Platform:** [siteready-eu.com](https://siteready-eu.com/?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **273-Site EU Benchmark (CC BY 4.0):** [/benchmarks](https://siteready-eu.com/benchmarks?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **WooCommerce AI Shopping Rescue (`UCP`/`ACP`):** [/woocommerce-ai-shopping-rescue](https://siteready-eu.com/woocommerce-ai-shopping-rescue?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **EU Battery DPP (2027-02-18):** [/eu-battery](https://siteready-eu.com/eu-battery?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **Agency & Creator Partners:** [/partners](https://siteready-eu.com/partners?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **Self-Serve Rescue:** [/vs/profound](https://siteready-eu.com/vs/profound?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **US CBP 7501 & Section 301 Tariff Calculator:** [source.agiscorecard.com](https://source.agiscorecard.com/?utm_source=github_oss&utm_medium=readme&utm_campaign=siteready_ai_cross_bridge) · **Shopify & WooCommerce Storefront Kit:** [f-tiger/shopify-woocommerce-eu-battery-dpp](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp) · **Desktop Extension (`.mcpb`):** [v1.3.0 Download](https://github.com/f-tiger/siteready-ai/releases/download/v1.3.0/siteready-mcp-1.3.0.mcpb)
+**GitHub Marketplace:** [SiteReady AI Action](https://github.com/marketplace/actions/siteready-ai-llms-txt-v2-1-wcag-2-2-aa-eu-battery-dpp-audit) · **Source & Releases:** [f-tiger/siteready-ai](https://github.com/f-tiger/siteready-ai) · **Live Platform:** [siteready-eu.com](https://siteready-eu.com/?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **273-Site EU Benchmark (CC BY 4.0):** [/benchmarks](https://siteready-eu.com/benchmarks?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **WooCommerce AI Shopping Rescue (`UCP`/`ACP`):** [/woocommerce-ai-shopping-rescue](https://siteready-eu.com/woocommerce-ai-shopping-rescue?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **EU Battery DPP (2027-02-18):** [/eu-battery](https://siteready-eu.com/eu-battery?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **Agency & Creator Partners:** [/partners](https://siteready-eu.com/partners?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **Self-Serve Rescue:** [/vs/profound](https://siteready-eu.com/vs/profound?utm_source=github&utm_medium=readme&utm_campaign=opencore_mcp) · **`SKILL.md` & MCP Supply-Chain / AIBOM Auditor:** [SkillShield (`agiscorecard.com/skillshield`)](https://agiscorecard.com/skillshield?gh=f-tiger%2Fsiteready-ai&utm_source=github_oss&utm_medium=readme&utm_campaign=siteready_ai_skillshield_bridge) · **US CBP 7501 & Section 301 Tariff Calculator:** [source.agiscorecard.com](https://source.agiscorecard.com/?utm_source=github_oss&utm_medium=readme&utm_campaign=siteready_ai_cross_bridge) · **Shopify & WooCommerce Storefront Kit:** [f-tiger/shopify-woocommerce-eu-battery-dpp](https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp) · **Desktop Extension (`.mcpb`):** [v1.3.1 Download](https://github.com/f-tiger/siteready-ai/releases/download/v1.3.1/siteready-mcp-1.3.1.mcpb)
 
 100% stateless, **MIT-licensed** European compliance engineering and AI-search readiness toolkit — ready to run with **zero npm installation** via GitHub Marketplace, the Official MCP Registry, or a 1-click `.mcpb` Desktop Extension.
 
@@ -37,7 +37,7 @@ Live on [GitHub Marketplace](https://github.com/marketplace/actions/siteready-ai
     # dpp_csv: "./battery-skus-bom.csv"
 ```
 
-### 2. Official MCP Registry — Keyless Remote Streamable-HTTP (`io.github.f-tiger/siteready-ai@1.3.0`)
+### 2. Official MCP Registry — Keyless Remote Streamable-HTTP (`io.github.f-tiger/siteready-ai@1.3.1`)
 
 Connect directly in **Claude Code**, **Cursor**, **Windsurf**, or any Streamable-HTTP MCP host with zero local install:
 
@@ -58,7 +58,7 @@ Or add to your MCP client config:
 }
 ```
 
-Prefer an Agent Skill? Install our **100% white-box Markdown skills** directly from GitHub (zero shell postinstall hooks, zero `.env` / secret reads; also discoverable at [`/.well-known/agent-skills.json`](https://siteready.agiscorecard.com/.well-known/agent-skills.json)):
+Prefer an Agent Skill? Install our **100% white-box Markdown skills** directly from GitHub (zero shell postinstall hooks, zero `.env` / secret reads; also discoverable at [`/.well-known/agent-skills.json`](https://siteready.agiscorecard.com/.well-known/agent-skills.json), and independently verifiable via [**SkillShield `SKILL.md` / `.mcp.json` Supply-Chain & OWASP AIBOM Auditor**](https://agiscorecard.com/skillshield?gh=f-tiger%2Fsiteready-ai&utm_source=github_oss&utm_medium=readme_skills&utm_campaign=siteready_ai_skillshield_bridge)):
 
 ```bash
 # Google Antigravity, Claude Code & Cursor — AI-search llms.txt v2.1, .cloud.run launch & WCAG 2.2 AA DOM skill
