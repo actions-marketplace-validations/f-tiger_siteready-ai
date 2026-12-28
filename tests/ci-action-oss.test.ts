@@ -137,6 +137,22 @@ describe("SiteReady AI <2s GitHub Marketplace Action", () => {
     expect(raw).toContain("https://github.com/f-tiger/shopify-woocommerce-eu-battery-dpp");
   });
 
+  it("ships valid skills/siteready-audit/SKILL.md frontmatter, white-box safety guarantee, and .cloud.run launch gates", () => {
+    const raw = fs.readFileSync(path.resolve("skills/siteready-audit/SKILL.md"), "utf8");
+    expect(raw.startsWith("---\n")).toBe(true);
+    const frontmatterEnd = raw.indexOf("\n---\n", 4);
+    expect(frontmatterEnd).toBeGreaterThan(4);
+    const frontmatter = raw.slice(4, frontmatterEnd);
+    expect(frontmatter).toMatch(/^name:\s*siteready-audit$/m);
+    expect(frontmatter).toMatch(/^license:\s*MIT$/m);
+    expect(frontmatter).toMatch(/^description:\s*".+"/m);
+    expect(raw).toContain("npx skills add f-tiger/siteready-ai --skill siteready-audit -a antigravity");
+    expect(raw).toContain("enforceCloudRunServiceMaxScaleOne");
+    expect(raw).toContain("disallowCloudRunStartupCpuBoost");
+    expect(raw).toContain("~35% of machine-testable WCAG 2.2 AA criteria");
+    expect(raw).toContain("https://siteready-eu.com/check/<domain>?cohort=indie_launch");
+  });
+
   it("ships three validated n8n JSON workflow templates with live endpoints, valid connection graphs, and zero hardcoded secrets", () => {
     const templates = [
       {
