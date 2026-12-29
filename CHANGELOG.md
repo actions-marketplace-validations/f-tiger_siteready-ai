@@ -3,6 +3,17 @@
 All notable changes to `f-tiger/siteready-ai` are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-28
+
+Patch release aligning `v1.3.1` GitHub Marketplace metadata, `.mcpb` release assets, and agent skill guidance with `siteready-eu.com` canonicalization and supply-chain verification bridges (`5c301ad`, `cdb53cf`, `4a3588c`). **MCP tool count and tool schemas are unchanged** (`CASE-BOT-002`).
+
+### Added
+- **Shared-Subdomain (`.cloud.run`) Launch & Cold-Start Guidance (`5c301ad`)**: Expanded agent skill and README guidance for diagnosing shared PaaS subdomain indexing walls, cold-start crawler timeouts, and Nov 2026 `llms.txt` v2.1 compliance.
+- **`SkillShield` `SKILL.md` & `.mcp.json` Supply-Chain Bridge (`4a3588c`)**: Added companion documentation linking multi-file `SKILL.md` / `.mcp.json` prompt-injection scanning and signed CycloneDX 1.6 OWASP AI-BOM export (`https://agiscorecard.com/skillshield?utm_source=siteready_ai&utm_medium=referral&utm_campaign=changelog_v131`) while keeping 100% of `@siteready/core-audit`, `@siteready/eu-battery-dpp`, and single-repo CI checks MIT-free.
+
+### Changed
+- **Canonical `siteready-eu.com` Endpoints (`cdb53cf`)**: Updated documentation, PR-comment deep links, and EU Battery DPP `2027-01-18` pre-CNY carton QR lock references to canonical `https://siteready-eu.com`.
+
 ## [1.3.0] - 2026-12-22
 
 Release prep aligning `package.json`, `@siteready/eu-battery-dpp`, `@siteready/mcp-server`, `server.json`, `.mcpb` packaging, and GitHub Action SARIF metadata with changes merged since `v1.2.0` (`8bd60eb`, `55fd52c`, `8bf9b90`). **MCP tool count and tool schemas are unchanged** (`CASE-BOT-002`).
